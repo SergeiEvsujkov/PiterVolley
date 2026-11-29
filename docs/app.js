@@ -781,7 +781,7 @@ function screenHome() {
 
   const wrap = document.createDocumentFragment();
 
-  // сводка — обычный текст; «18 дивизионов» не разрывается переносом
+  // сводка — четыре строки, числа выровнены в колонку
   const statline = el('div', 'statline');
   const statsItems = [
     [S.data.divisions.length, plural(S.data.divisions.length, 'дивизион', 'дивизиона', 'дивизионов')],
@@ -790,9 +790,7 @@ function screenHome() {
     [played, plural(played, 'игра', 'игры', 'игр') + ' сыграно'],
   ];
   for (const [value, label] of statsItems) {
-    const item = el('span', 'statitem');
-    item.append(el('b', null, String(value)), document.createTextNode('\u00A0' + label));
-    statline.append(item);
+    statline.append(el('b', 'statvalue', String(value)), el('span', 'statlabel', label));
   }
   wrap.append(statline);
 

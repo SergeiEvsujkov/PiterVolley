@@ -145,7 +145,7 @@ fun HomeScreen(
                             .fillMaxWidth()
                             .padding(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 4.dp),
                     ) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                        Column {
                             StatPair(
                                 ds.divisions.size.toString(),
                                 ru.example.pitervolley.data.plural(ds.divisions.size, "дивизион", "дивизиона", "дивизионов"),
@@ -154,8 +154,6 @@ fun HomeScreen(
                                 ds.teams.size.toString(),
                                 ru.example.pitervolley.data.plural(ds.teams.size, "команда", "команды", "команд"),
                             )
-                        }
-                        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                             StatPair(
                                 Repo.personCount().toString(),
                                 ru.example.pitervolley.data.plural(Repo.personCount(), "игрок", "игрока", "игроков"),
@@ -568,9 +566,18 @@ fun DivisionRow(division: Division, onClick: () -> Unit) {
 
 @androidx.compose.runtime.Composable
 private fun StatPair(value: String, label: String) {
-    Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-        Text(value, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold)
-        Spacer(Modifier.width(4.dp))
+    Row(
+        Modifier.padding(vertical = 1.dp),
+        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+    ) {
+        Text(
+            value,
+            Modifier.width(52.dp),
+            style = MaterialTheme.typography.bodySmall,
+            fontWeight = FontWeight.Bold,
+            textAlign = androidx.compose.ui.text.style.TextAlign.End,
+        )
+        Spacer(Modifier.width(10.dp))
         Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
