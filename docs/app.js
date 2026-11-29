@@ -455,6 +455,7 @@ const ICON_PATHS = {
   alert: '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7.5v5.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><circle cx="12" cy="16.6" r="1.1" fill="currentColor"/>',
   person: '<circle cx="12" cy="8" r="3.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
   search: '<circle cx="11" cy="11" r="6.2" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="m15.6 15.6 4.4 4.4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>',
+  users: '<circle cx="9" cy="8.5" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 19.5c0-3.2 2.7-5.3 6-5.3s6 2.1 6 5.3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M16 6.1a3 3 0 0 1 0 5.8M17.5 14.6c2 .6 3.5 2.2 3.5 4.9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
 };
 
 function icon(name, cls) {
@@ -864,7 +865,7 @@ function screenHome() {
     for (const entry of favRefereeList) {
       const row = el('div', 'row pad');
       const avatar = el('div', 'roundicon');
-      avatar.append(icon('person'));
+      avatar.append(icon('users'));
       row.append(avatar);
       const text = el('div', 'grow');
       text.append(el('div', null, entry.name));
@@ -931,7 +932,7 @@ function screenHome() {
   const coachesCard = el('div', 'card');
   const coachesRow = el('div', 'row');
   const coachIcon = el('div', 'roundicon');
-  coachIcon.append(icon('person'));
+  coachIcon.append(icon('users'));
   coachesRow.append(coachIcon);
   const coachesText = el('div', 'grow');
   coachesText.append(el('div', 'strong', 'Тренеры команд'));
