@@ -387,14 +387,6 @@ fun SettingsScreen(onBack: () -> Unit, onOpenHelp: () -> Unit = {}, onOpenNotice
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    Spacer(Modifier.height(12.dp))
-                    Text(
-                        text = "Сейчас правок: ${ru.example.pitervolley.data.countSplits(splitCount)}, " +
-                            ru.example.pitervolley.data.countMerges(mergeCount),
-                        style = MaterialTheme.typography.bodySmall,
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                    Spacer(Modifier.height(8.dp))
                     androidx.compose.material3.FilledTonalButton(
                         enabled = splitCount > 0 || mergeCount > 0 || linksCount > 0,
                         onClick = {
