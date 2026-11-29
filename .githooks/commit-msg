@@ -10,6 +10,19 @@ if [ -f "$(git rev-parse --git-dir)/MERGE_HEAD" ]; then
     exit 0
 fi
 
+if git diff --cached --name-only | grep -qx 'docs/notice.json'; then
+    case "$first_line" in
+        notice:*) exit 0 ;;
+        *)
+            echo "" >&2
+            echo "✗ docs/notice.json публикуется из приложения, вручную его не меняем" >&2
+            echo "  Если нужно восстановить объявление: git commit -m 'notice: ...'" >&2
+            echo "" >&2
+            exit 1
+            ;;
+    esac
+fi
+
 if git diff --cached --name-only | grep -qx 'docs/data.json'; then
     case "$first_line" in
         data:*|"data: "*) exit 0 ;;
