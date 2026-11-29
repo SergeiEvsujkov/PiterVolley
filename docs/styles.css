@@ -333,13 +333,7 @@ a{color:inherit;text-decoration:none}
 
 .coachday a{color:var(--brand);text-decoration:underline;word-break:break-word}
 
-/* сводка на главной: компактные ссылки вместо крупных карточек */
-.statline{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 6px}
-.statlink{
-  display:inline-flex;align-items:baseline;gap:6px;
-  padding:7px 12px;border-radius:999px;
-  background:var(--surface);border:1px solid var(--line);
-  color:var(--text);text-decoration:none;font-size:12.5px;line-height:1.2;
-}
-.statlink b{font-size:14px;font-weight:750;font-variant-numeric:tabular-nums}
-.statlink:active{background:var(--surface-2)}
+
+/* сводка на главной: обычный текст, без вида кнопок */
+.statline{font-size:12.5px;color:var(--muted);margin:10px 0 4px;line-height:1.5}
+.statline b{color:var(--text);font-weight:650;font-variant-numeric:tabular-nums}

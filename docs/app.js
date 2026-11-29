@@ -781,20 +781,18 @@ function screenHome() {
 
   const wrap = document.createDocumentFragment();
 
-  // сводка — компактные ссылки-чипы, а не крупные карточки
+  // сводка — просто текст, не карточки и не кнопки
   const statline = el('div', 'statline');
   const statsItems = [
-    [S.data.divisions.length, plural(S.data.divisions.length, 'дивизион', 'дивизиона', 'дивизионов'), '#/divisions'],
-    [S.data.teams.length, plural(S.data.teams.length, 'команда', 'команды', 'команд'), '#/divisions'],
-    [S.persons.size, plural(S.persons.size, 'игрок', 'игрока', 'игроков'), '#/search/'],
-    [played, 'сыграно', '#/calendar'],
+    [S.data.divisions.length, plural(S.data.divisions.length, 'дивизион', 'дивизиона', 'дивизионов')],
+    [S.data.teams.length, plural(S.data.teams.length, 'команда', 'команды', 'команд')],
+    [S.persons.size, plural(S.persons.size, 'игрок', 'игрока', 'игроков')],
+    [played, 'сыграно'],
   ];
-  for (const [value, label, href] of statsItems) {
-    const chip = el('a', 'statlink');
-    chip.href = href;
-    chip.append(el('b', null, String(value)), document.createTextNode(' ' + label));
-    statline.append(chip);
-  }
+  statsItems.forEach(([value, label], index) => {
+    if (index) statline.append(document.createTextNode(' · '));
+    statline.append(el('b', null, String(value)), document.createTextNode(' ' + label));
+  });
   wrap.append(statline);
 
   const updated = el('div', 'card tight');

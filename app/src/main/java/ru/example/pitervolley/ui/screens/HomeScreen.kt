@@ -145,33 +145,16 @@ fun HomeScreen(
                             .fillMaxWidth()
                             .padding(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 4.dp),
                     ) {
-                        Row(
-                            Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            StatLink(
-                                ds.divisions.size.toString(),
-                                ru.example.pitervolley.data.plural(ds.divisions.size, "дивизион", "дивизиона", "дивизионов"),
-                                onClick = onOpenDivisions,
-                            )
-                            StatLink(
-                                ds.teams.size.toString(),
-                                ru.example.pitervolley.data.plural(ds.teams.size, "команда", "команды", "команд"),
-                                onClick = onOpenDivisions,
-                            )
-                        }
-                        Spacer(Modifier.height(6.dp))
-                        Row(
-                            Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            StatLink(
-                                Repo.personCount().toString(),
-                                ru.example.pitervolley.data.plural(Repo.personCount(), "игрок", "игрока", "игроков"),
-                                onClick = onOpenSearch,
-                            )
-                            StatLink(played.toString(), "сыграно", onClick = onOpenCalendar)
-                        }
+                        Text(
+                            listOf(
+                                "${ds.divisions.size} " + ru.example.pitervolley.data.plural(ds.divisions.size, "дивизион", "дивизиона", "дивизионов"),
+                                "${ds.teams.size} " + ru.example.pitervolley.data.plural(ds.teams.size, "команда", "команды", "команд"),
+                                "${Repo.personCount()} " + ru.example.pitervolley.data.plural(Repo.personCount(), "игрок", "игрока", "игроков"),
+                                "$played сыграно",
+                            ).joinToString(" · "),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                     }
                 }
 
