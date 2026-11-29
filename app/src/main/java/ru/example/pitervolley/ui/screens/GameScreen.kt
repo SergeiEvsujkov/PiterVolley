@@ -34,6 +34,7 @@ fun GameScreen(
     onBack: () -> Unit,
     onOpenTeam: (String) -> Unit,
     onOpenDivision: (Int) -> Unit,
+    onOpenReferee: (String) -> Unit,
 ) {
     val game = Repo.game(divisionId, gameId)
     if (game == null) {
@@ -91,7 +92,16 @@ fun GameScreen(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                             Spacer(Modifier.height(2.dp))
-                            Text(game.refs.joinToString(", "), style = MaterialTheme.typography.bodyMedium)
+                            game.refs.forEach { ref ->
+                                Text(
+                                    ref,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.clickable {
+                                        onOpenReferee(ru.example.pitervolley.data.Repo.refereeNameKey(ref))
+                                    },
+                                )
+                            }
                         }
                         if (game.comment.isNotBlank()) {
                             if (game.refs.isNotEmpty()) Spacer(Modifier.height(10.dp))

@@ -18,6 +18,7 @@ import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Search
+
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -71,12 +72,15 @@ fun HomeScreen(
     onOpenSearch: () -> Unit,
     onOpenVenues: () -> Unit,
     onOpenCoaches: () -> Unit,
+    onOpenReferees: () -> Unit,
+    onOpenReferee: (String) -> Unit,
     onOpenCalendar: () -> Unit,
     onOpenSettings: () -> Unit,
 ) {
     val revision by Repo.revision.collectAsState()
     val favoriteIds by Favorites.teams.collectAsState()
     val favoritePersonKeys by Favorites.persons.collectAsState()
+    val favoriteRefereeKeys by Favorites.referees.collectAsState()
     val ds = remember(revision) { Repo.data }
 
     val context = LocalContext.current
@@ -107,9 +111,16 @@ fun HomeScreen(
     val trackedTeamIds = remember(revision, favoriteIds, favoritePersons) {
         favoriteIds + favoritePersons.flatMap { person -> person.teams.map { it.id } }
     }
-    val favoriteGames = remember(revision, trackedTeamIds) {
+    val favoriteRefereeEntries = remember(revision, favoriteRefereeKeys) {
+        favoriteRefereeKeys.mapNotNull { Repo.referee(it) }
+    }
+    val favoriteGames = remember(revision, trackedTeamIds, favoriteRefereeKeys) {
         ds.games
-            .filter { (it.homeId in trackedTeamIds || it.awayId in trackedTeamIds) && !Repo.isPastGame(it) }
+            .filter {
+                (it.homeId in trackedTeamIds || it.awayId in trackedTeamIds ||
+                    it.refs.any { ref -> Repo.refereeNameKey(ref) in favoriteRefereeKeys }) &&
+                    !Repo.isPastGame(it)
+            }
             .sortedWith(compareBy({ it.localDate == null }, { it.localDate }, { it.time }))
             .take(6)
     }
@@ -118,9 +129,13 @@ fun HomeScreen(
     val pastGames = remember(revision) { Repo.past(6) }
     var favShowPast by rememberSaveable { mutableStateOf(false) }
     val homeListState = rememberLazyListState()
-    val favoritePast = remember(revision, trackedTeamIds) {
+    val favoritePast = remember(revision, trackedTeamIds, favoriteRefereeKeys) {
         ds.games
-            .filter { (it.homeId in trackedTeamIds || it.awayId in trackedTeamIds) && Repo.isPastGame(it) }
+            .filter {
+                (it.homeId in trackedTeamIds || it.awayId in trackedTeamIds ||
+                    it.refs.any { ref -> Repo.refereeNameKey(ref) in favoriteRefereeKeys }) &&
+                    Repo.isPastGame(it)
+            }
             .sortedWith(compareByDescending<ru.example.pitervolley.data.Game> { it.localDate }.thenByDescending { it.time })
             .take(6)
     }
@@ -242,7 +257,48 @@ fun HomeScreen(
                     }
                 }
 
-                if (trackedTeamIds.isNotEmpty()) {
+                if (favoriteRefereeEntries.isNotEmpty()) {
+                    item { SectionTitle("Мои судьи") }
+                    item {
+                        androidx.compose.foundation.lazy.LazyRow(
+                            contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            items(favoriteRefereeEntries, key = { "r-${it.key}" }) { entry ->
+                                Column(
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    modifier = Modifier
+                                        .width(104.dp)
+                                        .clickable { onOpenReferee(entry.key) },
+                                ) {
+                                    Icon(
+                                        Icons.Filled.Person,
+                                        contentDescription = null,
+                                        tint = BrandOrange,
+                                        modifier = Modifier.padding(vertical = 12.dp),
+                                    )
+                                    Text(
+                                        text = entry.name.substringBefore(' '),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.SemiBold,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                    Text(
+                                        text = "${entry.games.size} " +
+                                            ru.example.pitervolley.data.plural(entry.games.size, "игра", "игры", "игр"),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+
+                if (trackedTeamIds.isNotEmpty() || favoriteRefereeEntries.isNotEmpty()) {
                     item { SectionTitle("Игры избранных") }
                     item {
                         Row(
@@ -370,6 +426,33 @@ fun HomeScreen(
                                 Text("Тренеры команд", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                                 Text(
                                     "${Repo.coaches().size} · фото, команды, дивизионы",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                            Text("›", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                }
+
+                item { SectionTitle("Судьи") }
+                item {
+                    Card(
+                        onClick = onOpenReferees,
+                        shape = androidx.compose.foundation.shape.RoundedCornerShape(20.dp),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 4.dp),
+                    ) {
+                        Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Filled.Person, contentDescription = null, tint = BrandOrange)
+                            Spacer(Modifier.width(10.dp))
+                            Column(Modifier.weight(1f)) {
+                                Text("Судьи", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                                Text(
+                                    "${Repo.referees().size} · игры и назначения",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )

@@ -57,6 +57,7 @@ fun SettingsScreen(onBack: () -> Unit, onOpenHelp: () -> Unit = {}, onOpenNotice
     val persons = remember(version) { Repo.personCount() }
     val favTeams by ru.example.pitervolley.data.Favorites.teams.collectAsState()
     val favPersons by ru.example.pitervolley.data.Favorites.persons.collectAsState()
+    val favReferees by ru.example.pitervolley.data.Favorites.referees.collectAsState()
 
     ScreenScaffold(title = "Настройки", onBack = onBack) { padding ->
         Column(
@@ -360,7 +361,8 @@ fun SettingsScreen(onBack: () -> Unit, onOpenHelp: () -> Unit = {}, onOpenNotice
                     Spacer(Modifier.height(4.dp))
                     Text(
                         "${favTeams.size} ${if (favTeams.size == 1) "команда" else "команд"} · " +
-                            "${favPersons.size} ${if (favPersons.size == 1) "игрок" else "игроков"}",
+                            "${favPersons.size} ${if (favPersons.size == 1) "игрок" else "игроков"} · " +
+                            "${favReferees.size} ${if (favReferees.size == 1) "судья" else "судей"}",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

@@ -87,6 +87,7 @@ const S = {
   playerPerson: new Map(),  // playerId -> personKey
   favTeams: new Set((JSON.parse(localStorage.getItem('vp.favTeams') || '[]')).map(String)),
   favPersons: new Set(JSON.parse(localStorage.getItem('vp.favPersons') || '[]')),
+  favReferees: new Set(JSON.parse(localStorage.getItem('vp.favReferees') || '[]')),
   splits: new Set((JSON.parse(localStorage.getItem('vp.splits') || '[]')).map(String)),
   teamLinks: new Map(Object.entries(JSON.parse(localStorage.getItem('vp.teamLinks') || '{}'))
     .map(([teamId, ids]) => [String(teamId), new Set((ids || []).map(String))])),
@@ -108,6 +109,7 @@ const S = {
 function saveFavorites() {
   localStorage.setItem('vp.favTeams', JSON.stringify([...S.favTeams]));
   localStorage.setItem('vp.favPersons', JSON.stringify([...S.favPersons]));
+  localStorage.setItem('vp.favReferees', JSON.stringify([...S.favReferees]));
 }
 
 function isFavTeam(id) { return S.favTeams.has(id); }
@@ -120,6 +122,14 @@ function toggleFavTeam(id) {
 function toggleFavPerson(key) {
   const resolved = resolveKey(key);
   if (S.favPersons.has(resolved)) S.favPersons.delete(resolved); else S.favPersons.add(resolved);
+  saveFavorites();
+  render();
+}
+
+function refereeKey(name) { return fold(name); }
+function isFavReferee(key) { return S.favReferees.has(key); }
+function toggleFavReferee(key) {
+  if (S.favReferees.has(key)) S.favReferees.delete(key); else S.favReferees.add(key);
   saveFavorites();
   render();
 }
@@ -769,11 +779,13 @@ function screenHome() {
     .sort((a, b) => sortGames(b, a))
     .slice(0, 6);
   const myUpcoming = S.data.games
-    .filter(g => (tracked.has(g.homeId) || tracked.has(g.awayId)) && !isPastGame(g))
+    .filter(g => (tracked.has(g.homeId) || tracked.has(g.awayId) ||
+      (g.refs || []).some(ref => S.favReferees.has(refereeKey(ref)))) && !isPastGame(g))
     .sort(sortGames)
     .slice(0, 6);
   const myPast = S.data.games
-    .filter(g => (tracked.has(g.homeId) || tracked.has(g.awayId)) && isPastGame(g))
+    .filter(g => (tracked.has(g.homeId) || tracked.has(g.awayId) ||
+      (g.refs || []).some(ref => S.favReferees.has(refereeKey(ref)))) && isPastGame(g))
     .sort((a, b) => sortGames(b, a))
     .slice(0, 6);
   const played = S.data.games.filter(g => g.score).length;
@@ -838,6 +850,25 @@ function screenHome() {
       text.append(el('div', 'small muted', person.teams.length > 1 ? teamsWord(person.teams.length) : (person.teams[0] ? person.teams[0].name : '')));
       row.append(text, chevron());
       row.addEventListener('click', () => { location.hash = `#/player/${encodeURIComponent(person.key)}`; });
+      card.append(row);
+    }
+    wrap.append(card);
+  }
+
+  const favRefereeList = refereesList().filter(entry => S.favReferees.has(entry.key));
+  if (favRefereeList.length) {
+    wrap.append(el('h2', 'section', 'Мои судьи'));
+    const card = el('div', 'card flush');
+    for (const entry of favRefereeList) {
+      const row = el('div', 'row pad');
+      const avatar = el('div', 'roundicon');
+      avatar.append(icon('whistle'));
+      row.append(avatar);
+      const text = el('div', 'grow');
+      text.append(el('div', null, entry.name));
+      text.append(el('div', 'small muted', `${entry.games.length} ${plural(entry.games.length, 'игра', 'игры', 'игр')}`));
+      row.append(text, chevron());
+      row.addEventListener('click', () => { location.hash = `#/referee/${encodeURIComponent(entry.key)}`; });
       card.append(row);
     }
     wrap.append(card);
@@ -908,6 +939,20 @@ function screenHome() {
   coachesCard.append(coachesRow);
   coachesCard.addEventListener('click', () => { location.hash = '#/coaches'; });
   wrap.append(coachesCard);
+
+  wrap.append(el('h2', 'section', 'Судьи'));
+  const refsCard = el('div', 'card');
+  const refsRow = el('div', 'row');
+  const refsIcon = el('div', 'roundicon');
+  refsIcon.append(icon('whistle'));
+  refsRow.append(refsIcon);
+  const refsText = el('div', 'grow');
+  refsText.append(el('div', 'strong', 'Судьи'));
+  refsText.append(el('div', 'small muted', `${refereesList().length} · игры и назначения`));
+  refsRow.append(refsText, chevron());
+  refsCard.append(refsRow);
+  refsCard.addEventListener('click', () => { location.hash = '#/referees'; });
+  wrap.append(refsCard);
 
   wrap.append(el('h2', 'section', 'Залы'));
   const venueCard = el('div', 'card');
@@ -1649,7 +1694,14 @@ function screenGame(divisionId, gameId) {
     const extra = el('div', 'card');
     if ((game.refs || []).length) {
       extra.append(el('div', 'small muted', 'Судьи'));
-      extra.append(el('div', null, game.refs.join(', ')));
+      const refsLine = el('div');
+      game.refs.forEach((ref, index) => {
+        if (index) refsLine.append(document.createTextNode(', '));
+        const link = el('a', 'teamlink', ref);
+        link.href = `#/referee/${encodeURIComponent(refereeKey(ref))}`;
+        refsLine.append(link);
+      });
+      extra.append(refsLine);
     }
     if (game.comment) {
       extra.append(el('div', 'small muted', 'Комментарий'));
@@ -1870,6 +1922,24 @@ function coachNameKey(name) {
   return fold(name).split(' ').filter(Boolean).slice(0, 2).join(' ');
 }
 
+function refereesList() {
+  const map = new Map();
+  for (const game of S.data.games) {
+    for (const ref of game.refs || []) {
+      const name = String(ref || '').trim();
+      if (!name) continue;
+      const key = refereeKey(name);
+      if (!key) continue;
+      if (!map.has(key)) map.set(key, { key, name, games: [] });
+      const entry = map.get(key);
+      if (!entry.games.some(item => item.divisionId === game.divisionId && item.id === game.id)) {
+        entry.games.push(game);
+      }
+    }
+  }
+  return [...map.values()].sort((a, b) => a.name.localeCompare(b.name, 'ru'));
+}
+
 function coachesList() {
   const map = new Map();
   for (const team of S.data.teams) {
@@ -1915,6 +1985,80 @@ function screenCoach(key) {
     card.append(row);
   }
   wrap.append(card);
+  return wrap;
+}
+
+function screenReferees() {
+  const wrap = document.createDocumentFragment();
+  const card = el('div', 'card');
+  const input = el('input', 'input');
+  input.type = 'search';
+  input.placeholder = 'Поиск по фамилии';
+  card.append(input);
+  wrap.append(card);
+
+  const list = el('div', 'card flush');
+  const paint = () => {
+    list.replaceChildren();
+    const query = fold(input.value);
+    const items = refereesList().filter(entry => !query || fold(entry.name).includes(query));
+    if (!items.length) {
+      list.append(el('div', 'empty', 'Никого не нашли'));
+      return;
+    }
+    for (const entry of items) {
+      const row = el('div', 'row pad');
+      const avatar = el('div', 'roundicon');
+      avatar.append(icon('whistle'));
+      row.append(avatar);
+      const text = el('div', 'grow');
+      text.append(el('div', null, entry.name));
+      text.append(el('div', 'small muted', `${entry.games.length} ${plural(entry.games.length, 'игра', 'игры', 'игр')}`));
+      row.append(text, chevron());
+      row.addEventListener('click', () => { location.hash = `#/referee/${encodeURIComponent(entry.key)}`; });
+      list.append(row);
+    }
+  };
+  input.addEventListener('input', paint);
+  paint();
+  wrap.append(list);
+  return wrap;
+}
+
+function screenReferee(key) {
+  const entry = refereesList().find(item => item.key === key) ||
+    { key, name: decodeURIComponent(key || ''), games: [] };
+  const wrap = document.createDocumentFragment();
+
+  const profile = el('div', 'card');
+  const row = el('div', 'row');
+  const avatar = el('div', 'roundicon');
+  avatar.append(icon('whistle'));
+  row.append(avatar);
+  const text = el('div', 'grow');
+  text.append(el('div', 'strong', entry.name));
+  text.append(el('div', 'small muted', 'Судья'));
+  row.append(text, starButton(isFavReferee(entry.key), () => toggleFavReferee(entry.key)));
+  profile.append(row);
+
+  const divisions = new Set(entry.games.map(game => game.divisionId));
+  const stats = el('div', 'small muted');
+  stats.style.padding = '0 16px 14px';
+  stats.textContent = `${entry.games.length} ${plural(entry.games.length, 'игра', 'игры', 'игр')} · ` +
+    `${divisions.size} ${plural(divisions.size, 'дивизион', 'дивизиона', 'дивизионов')}`;
+  profile.append(stats);
+  wrap.append(profile);
+
+  const upcoming = entry.games.filter(game => !isPastGame(game)).sort(sortGames);
+  const past = entry.games.filter(isPastGame).sort((a, b) => sortGames(b, a));
+
+  wrap.append(el('h2', 'section', 'Ближайшие'));
+  if (!upcoming.length) wrap.append(el('div', 'empty', 'Ближайших игр нет'));
+  for (const game of upcoming) wrap.append(gameCard(game));
+
+  wrap.append(el('h2', 'section', 'Прошедшие'));
+  if (!past.length) wrap.append(el('div', 'empty', 'Прошедших игр нет'));
+  for (const game of past) wrap.append(gameCard(game));
   return wrap;
 }
 
@@ -2285,16 +2429,17 @@ function screenSettings() {
   const favRow = el('div', 'row pad');
   const favText = el('div', 'grow');
   favText.append(el('div', 'strong', 'Мои команды и игроки'));
-  favText.append(el('div', 'small muted', `${teamsWord(S.favTeams.size)}, ${playersWord(S.favPersons.size)}`));
+  favText.append(el('div', 'small muted', `${teamsWord(S.favTeams.size)}, ${playersWord(S.favPersons.size)}, судей: ${S.favReferees.size}`));
   favRow.append(favText);
   favGroup.append(favRow);
 
-  if (S.favTeams.size || S.favPersons.size) {
+  if (S.favTeams.size || S.favPersons.size || S.favReferees.size) {
     const resetRow = el('div', 'row pad');
     const reset = el('button', 'btn btn-ghost', 'Сбросить избранное');
     reset.addEventListener('click', () => {
       S.favTeams.clear();
       S.favPersons.clear();
+      S.favReferees.clear();
       saveFavorites();
       render();
     });
@@ -2528,6 +2673,17 @@ function render() {
     const coachKey = decodeURIComponent(parts[1] || '');
     const coachEntry = coachesList().find(item => coachNameKey(item.coach.name) === coachKey);
     if (coachEntry) { title = coachEntry.coach.name; subtitle = 'Тренер'; }
+    back = true;
+  } else if (route === 'referees') {
+    content = screenReferees();
+    title = 'Судьи';
+    subtitle = 'Судьи и их игры';
+    back = true;
+  } else if (route === 'referee') {
+    const refereeKeyValue = decodeURIComponent(parts[1] || '');
+    content = screenReferee(refereeKeyValue);
+    const refereeEntry = refereesList().find(item => item.key === refereeKeyValue);
+    if (refereeEntry) { title = refereeEntry.name; subtitle = 'Судья'; }
     back = true;
   } else if (route === 'venues') {
     content = screenVenues();

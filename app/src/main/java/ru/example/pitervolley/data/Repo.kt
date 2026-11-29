@@ -151,6 +151,38 @@ object Repo {
      * Все тренеры из данных сайта: один человек — все его команды.
      * Объединяем по фамилии и имени, как игроков: отчество и разный id не мешают.
      */
+    /** Судья и его игры из листа назначений. */
+    data class RefereeEntry(val key: String, val name: String, val games: List<Game>)
+
+    fun refereeNameKey(name: String): String =
+        name.lowercase()
+            .replace('ё', 'е')
+            .replace('й', 'и')
+            .split(Regex("\\\\s+"))
+            .filter { it.isNotBlank() }
+            .joinToString(" ")
+
+    fun referees(): List<RefereeEntry> {
+        if (!isLoaded) return emptyList()
+        val games = LinkedHashMap<String, MutableList<Game>>()
+        val names = LinkedHashMap<String, String>()
+        for (game in data.games) {
+            for (ref in game.refs) {
+                val name = ref.trim()
+                if (name.isEmpty()) continue
+                val key = refereeNameKey(name)
+                if (key.isEmpty()) continue
+                names.getOrPut(key) { name }
+                val list = games.getOrPut(key) { mutableListOf() }
+                if (list.none { it.divisionId == game.divisionId && it.id == game.id }) list.add(game)
+            }
+        }
+        return names.map { (key, name) -> RefereeEntry(key, name, games[key].orEmpty()) }
+            .sortedBy { it.name.lowercase() }
+    }
+
+    fun referee(key: String): RefereeEntry? = referees().firstOrNull { it.key == key }
+
     fun coaches(): List<CoachEntry> {
         if (!isLoaded) return emptyList()
         val groups = LinkedHashMap<String, MutableList<Coach>>()

@@ -51,6 +51,8 @@ import ru.example.pitervolley.ui.screens.HomeScreen
 import ru.example.pitervolley.ui.screens.NoticeScreen
 import ru.example.pitervolley.ui.screens.PlayerScreen
 import ru.example.pitervolley.ui.screens.SearchScreen
+import ru.example.pitervolley.ui.screens.RefereeScreen
+import ru.example.pitervolley.ui.screens.RefereesScreen
 import ru.example.pitervolley.ui.screens.SettingsScreen
 import ru.example.pitervolley.ui.screens.TeamScreen
 import ru.example.pitervolley.ui.screens.VenueScreen
@@ -148,6 +150,8 @@ fun VolleyPiterApp(startRoute: String? = null, startQuery: String? = null) {
                     onOpenSearch = { nav.navigate("search") },
                     onOpenVenues = { nav.navigate("venues") },
                     onOpenCoaches = { nav.navigate("coaches") },
+                    onOpenReferees = { nav.navigate("referees") },
+                    onOpenReferee = { nav.navigate("referee/${android.net.Uri.encode(it)}") },
                     onOpenCalendar = {
                         nav.navigate("calendar") {
                             popUpTo(nav.graph.findStartDestination().id) { inclusive = false }
@@ -198,6 +202,22 @@ fun VolleyPiterApp(startRoute: String? = null, startQuery: String? = null) {
                 coachKey = entry.arguments?.getString("coachKey").orEmpty(),
                 onBack = { nav.popBackStack() },
                 onOpenTeam = { nav.navigate("team/$it") },
+            )
+        }
+        composable("referees") {
+            RefereesScreen(
+                onBack = { nav.popBackStack() },
+                onOpenReferee = { nav.navigate("referee/${android.net.Uri.encode(it)}") },
+            )
+        }
+        composable(
+            "referee/{refereeKey}",
+            arguments = listOf(navArgument("refereeKey") { type = NavType.StringType }),
+        ) { entry ->
+            RefereeScreen(
+                key = entry.arguments?.getString("refereeKey").orEmpty(),
+                onBack = { nav.popBackStack() },
+                onOpenGame = { nav.navigate("game/${it.divisionId}/${it.id}") },
             )
         }
         composable("venues") {
@@ -265,6 +285,7 @@ fun VolleyPiterApp(startRoute: String? = null, startQuery: String? = null) {
                     onBack = { nav.popBackStack() },
                     onOpenTeam = { nav.navigate("team/$it") },
                     onOpenDivision = { nav.navigate("division/$it") },
+                    onOpenReferee = { nav.navigate("referee/${android.net.Uri.encode(it)}") },
                 )
             }
         }

@@ -13,6 +13,7 @@ object Favorites {
     private const val PREFS = "favorites"
     private const val KEY_TEAMS = "team_ids"
     private const val KEY_PLAYERS = "player_ids"
+    private const val KEY_REFEREES = "referee_keys"
 
     private lateinit var prefs: android.content.SharedPreferences
 
@@ -22,11 +23,15 @@ object Favorites {
     private val _persons = MutableStateFlow<Set<String>>(emptySet())
     val persons: StateFlow<Set<String>> get() = _persons
 
+    private val _referees = MutableStateFlow<Set<String>>(emptySet())
+    val referees: StateFlow<Set<String>> get() = _referees
+
     fun init(context: Context) {
         if (::prefs.isInitialized) return
         prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         _teams.value = prefs.getStringSet(KEY_TEAMS, emptySet())?.toSet().orEmpty()
         _persons.value = prefs.getStringSet(KEY_PLAYERS, emptySet())?.toSet().orEmpty()
+        _referees.value = prefs.getStringSet(KEY_REFEREES, emptySet())?.toSet().orEmpty()
     }
 
     fun isFavorite(teamId: String): Boolean = teamId in _teams.value
@@ -76,5 +81,19 @@ object Favorites {
             Repo.teamsOfPerson(key).map { it.id }
         }
         return _teams.value + teamsOfPersons
+    }
+
+    fun isFavoriteReferee(key: String): Boolean = key in _referees.value
+
+    fun toggleReferee(key: String) {
+        val next = _referees.value.toMutableSet()
+        if (!next.add(key)) next.remove(key)
+        _referees.value = next
+        prefs.edit().putStringSet(KEY_REFEREES, next).apply()
+    }
+
+    fun clearReferees() {
+        _referees.value = emptySet()
+        prefs.edit().remove(KEY_REFEREES).apply()
     }
 }
