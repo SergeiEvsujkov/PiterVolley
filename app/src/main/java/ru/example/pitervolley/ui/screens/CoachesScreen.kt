@@ -56,7 +56,7 @@ fun CoachesScreen(
                 value = query,
                 onValueChange = { query = it },
                 singleLine = true,
-                placeholder = { Text("Введите фамилию, например Иванов") },
+                placeholder = { Text("Введите фамилию") },
                 leadingIcon = {
                     Icon(Icons.Filled.Search, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 },

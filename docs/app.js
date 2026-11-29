@@ -2000,7 +2000,7 @@ function screenReferees() {
   searchIcon.append(icon('search'));
   const input = el('input', 'refsearch-input');
   input.type = 'search';
-  input.placeholder = 'Введите фамилию, например Иванов';
+  input.placeholder = 'Введите фамилию';
   input.autocomplete = 'off';
   input.setAttribute('aria-label', 'Поиск судьи по фамилии');
   searchLabel.htmlFor = 'referee-search';
@@ -2083,7 +2083,7 @@ function screenCoaches() {
   searchIcon.append(icon('search'));
   const input = el('input', 'refsearch-input');
   input.type = 'search';
-  input.placeholder = 'Введите фамилию, например Иванов';
+  input.placeholder = 'Введите фамилию';
   input.autocomplete = 'off';
   input.setAttribute('aria-label', 'Поиск тренера по фамилии');
   searchLabel.htmlFor = 'coach-search';
