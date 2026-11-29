@@ -781,7 +781,7 @@ function screenHome() {
 
   const wrap = document.createDocumentFragment();
 
-  // сводка — просто текст, не карточки и не кнопки
+  // сводка — обычный текст; «18 дивизионов» не разрывается переносом
   const statline = el('div', 'statline');
   const statsItems = [
     [S.data.divisions.length, plural(S.data.divisions.length, 'дивизион', 'дивизиона', 'дивизионов')],
@@ -789,10 +789,11 @@ function screenHome() {
     [S.persons.size, plural(S.persons.size, 'игрок', 'игрока', 'игроков')],
     [played, 'сыграно'],
   ];
-  statsItems.forEach(([value, label], index) => {
-    if (index) statline.append(document.createTextNode(' · '));
-    statline.append(el('b', null, String(value)), document.createTextNode(' ' + label));
-  });
+  for (const [value, label] of statsItems) {
+    const item = el('span', 'statitem');
+    item.append(el('b', null, String(value)), document.createTextNode('\u00A0' + label));
+    statline.append(item);
+  }
   wrap.append(statline);
 
   const updated = el('div', 'card tight');

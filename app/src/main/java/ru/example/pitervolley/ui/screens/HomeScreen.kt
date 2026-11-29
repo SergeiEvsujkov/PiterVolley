@@ -145,16 +145,23 @@ fun HomeScreen(
                             .fillMaxWidth()
                             .padding(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 4.dp),
                     ) {
-                        Text(
-                            listOf(
-                                "${ds.divisions.size} " + ru.example.pitervolley.data.plural(ds.divisions.size, "дивизион", "дивизиона", "дивизионов"),
-                                "${ds.teams.size} " + ru.example.pitervolley.data.plural(ds.teams.size, "команда", "команды", "команд"),
-                                "${Repo.personCount()} " + ru.example.pitervolley.data.plural(Repo.personCount(), "игрок", "игрока", "игроков"),
-                                "$played сыграно",
-                            ).joinToString(" · "),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                            StatPair(
+                                ds.divisions.size.toString(),
+                                ru.example.pitervolley.data.plural(ds.divisions.size, "дивизион", "дивизиона", "дивизионов"),
+                            )
+                            StatPair(
+                                ds.teams.size.toString(),
+                                ru.example.pitervolley.data.plural(ds.teams.size, "команда", "команды", "команд"),
+                            )
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                            StatPair(
+                                Repo.personCount().toString(),
+                                ru.example.pitervolley.data.plural(Repo.personCount(), "игрок", "игрока", "игроков"),
+                            )
+                            StatPair(played.toString(), "сыграно")
+                        }
                     }
                 }
 
@@ -554,4 +561,13 @@ fun DivisionRow(division: Division, onClick: () -> Unit) {
     }
     Spacer(Modifier.height(1.dp))
     ru.example.pitervolley.ui.DividerLine()
+}
+
+@androidx.compose.runtime.Composable
+private fun StatPair(value: String, label: String) {
+    Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+        Text(value, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.width(4.dp))
+        Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
 }

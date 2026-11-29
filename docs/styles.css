@@ -334,6 +334,8 @@ a{color:inherit;text-decoration:none}
 .coachday a{color:var(--brand);text-decoration:underline;word-break:break-word}
 
 
-/* сводка на главной: обычный текст, без вида кнопок */
-.statline{font-size:12.5px;color:var(--muted);margin:10px 0 4px;line-height:1.5}
-.statline b{color:var(--text);font-weight:650;font-variant-numeric:tabular-nums}
+
+/* сводка на главной: строки-пары, перенос только между парами */
+.statline{display:flex;flex-wrap:wrap;gap:4px 16px;margin:10px 0 4px;font-size:12.5px;color:var(--muted)}
+.statitem{white-space:nowrap}
+.statitem b{color:var(--text);font-weight:650;font-variant-numeric:tabular-nums}
