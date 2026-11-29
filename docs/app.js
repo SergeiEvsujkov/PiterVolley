@@ -2075,12 +2075,21 @@ function screenReferee(key) {
 
 function screenCoaches() {
   const wrap = document.createDocumentFragment();
-  const box = el('div', 'searchbox');
-  const input = el('input');
+  const searchBox = el('div', 'refsearch');
+  const searchLabel = el('label', 'refsearch-label', 'Поиск тренера по фамилии');
+  const searchField = el('div', 'refsearch-field');
+  const searchIcon = el('span', 'refsearch-icon');
+  searchIcon.append(icon('search'));
+  const input = el('input', 'refsearch-input');
   input.type = 'search';
-  input.placeholder = 'Фамилия тренера';
-  box.append(input);
-  wrap.append(box);
+  input.placeholder = 'Введите фамилию, например Иванов';
+  input.autocomplete = 'off';
+  input.setAttribute('aria-label', 'Поиск тренера по фамилии');
+  searchLabel.htmlFor = 'coach-search';
+  input.id = 'coach-search';
+  searchField.append(searchIcon, input);
+  searchBox.append(searchLabel, searchField);
+  wrap.append(searchBox);
 
   const results = el('div');
   wrap.append(results);
