@@ -350,3 +350,25 @@ a{color:inherit;text-decoration:none}
   background:var(--surface-2);color:var(--muted);font-size:15px;line-height:1;cursor:pointer;
 }
 .player .player-remove:active{background:var(--line)}
+
+/* поиск судей: закреплён сверху и выглядит как поле поиска */
+.refsearch{
+  position:sticky;top:0;z-index:6;
+  padding:8px 16px 10px;margin:0 -0px;
+  background:var(--bg);
+  backdrop-filter:blur(12px);
+}
+.refsearch-field{
+  display:flex;align-items:center;gap:8px;
+  height:44px;padding:0 14px;border-radius:999px;
+  background:var(--surface);border:1px solid var(--line);
+  box-shadow:var(--shadow);
+}
+.refsearch-icon{display:flex;color:var(--muted)}
+.refsearch-icon svg{width:18px;height:18px}
+.refsearch-input{
+  flex:1;min-width:0;border:0;outline:0;background:transparent;
+  color:var(--text);font-size:15px;font-family:inherit;
+}
+.refsearch-input::placeholder{color:var(--muted)}
+.refsearch-input::-webkit-search-cancel-button{display:none}

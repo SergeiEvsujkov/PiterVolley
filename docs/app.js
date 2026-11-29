@@ -1990,12 +1990,17 @@ function screenCoach(key) {
 
 function screenReferees() {
   const wrap = document.createDocumentFragment();
-  const card = el('div', 'card');
-  const input = el('input', 'input');
+  const searchBox = el('div', 'refsearch');
+  const searchField = el('div', 'refsearch-field');
+  const searchIcon = el('span', 'refsearch-icon');
+  searchIcon.append(icon('search'));
+  const input = el('input', 'refsearch-input');
   input.type = 'search';
-  input.placeholder = 'Поиск по фамилии';
-  card.append(input);
-  wrap.append(card);
+  input.placeholder = 'Фамилия судьи';
+  input.autocomplete = 'off';
+  searchField.append(searchIcon, input);
+  searchBox.append(searchField);
+  wrap.append(searchBox);
 
   const list = el('div', 'card flush');
   const paint = () => {
