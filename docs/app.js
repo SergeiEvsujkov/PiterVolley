@@ -2119,7 +2119,8 @@ async function maybeShowNotice() {
     const now = new Date().toISOString().slice(0, 10);
     if (notice.from && now < notice.from) return;
     if (notice.to && now > notice.to) return;
-    if (localStorage.getItem('vp.noticeSeen') === notice.id) return;
+    const seenKey = notice.id || notice.title;
+    if (localStorage.getItem('vp.noticeSeen') === seenKey) return;
 
     const overlay = el('div', 'modal');
     const sheet = el('div', 'sheet');
@@ -2142,7 +2143,7 @@ async function maybeShowNotice() {
     sheet.append(body);
 
     const dismiss = () => {
-      localStorage.setItem('vp.noticeSeen', notice.id || notice.title);
+      localStorage.setItem('vp.noticeSeen', seenKey);
       overlay.remove();
     };
     const ok = el('button', 'btn', 'Понятно');

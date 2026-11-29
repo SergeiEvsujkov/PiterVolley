@@ -1,4 +1,4 @@
-const CACHE = 'volleypiter-v94';
+const CACHE = 'volleypiter-v95';
 const SHELL = [
   './',
   'index.html',
@@ -49,9 +49,18 @@ self.addEventListener('fetch', event => {
   if (url.origin !== location.origin) return;
 
   const isData = url.pathname.endsWith('data.json');
+  const isNotice = url.pathname.endsWith('notice.json');
 
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
+    if (isNotice) {
+      // объявление всегда свежее: новое сообщение должно заменять старое
+      try {
+        return await fetch(request, { cache: 'no-store' });
+      } catch (error) {
+        return new Response('{"active":false}', { headers: { 'Content-Type': 'application/json' } });
+      }
+    }
     try {
       const response = await fetch(request, { cache: isData ? 'no-store' : 'no-cache' });
       if (response && response.ok) {
