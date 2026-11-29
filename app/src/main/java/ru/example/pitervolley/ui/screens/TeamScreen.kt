@@ -5,6 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -302,28 +303,40 @@ private fun PlayerCardSmall(
         modifier = modifier,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
     ) {
-        Row(Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
-            PlayerAvatar(player.photo, player.name, 40)
-            Spacer(Modifier.width(10.dp))
-            Column(Modifier.weight(1f)) {
-                Text(
-                    player.name,
-                    style = MaterialTheme.typography.bodyMedium,
-                    maxLines = 2,
-                )
-                Text(
-                    player.birthYear?.let { "$it г.р." } ?: "",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+        Box {
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(10.dp)
+                    .padding(end = if (onRemove != null) 22.dp else 0.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                PlayerAvatar(player.photo, player.name, 40)
+                Spacer(Modifier.width(10.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        player.name,
+                        style = MaterialTheme.typography.bodyMedium,
+                        maxLines = 2,
+                    )
+                    Text(
+                        player.birthYear?.let { "$it г.р." } ?: "",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
             if (onRemove != null) {
-                TextButton(
-                    onClick = onRemove,
-                    contentPadding = androidx.compose.foundation.layout.PaddingValues(4.dp),
-                ) {
-                    Text("×", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
+                // крестик поверх карточки, не сдвигая текст
+                Text(
+                    "×",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(top = 4.dp, end = 8.dp)
+                        .clickable(onClick = onRemove),
+                )
             }
         }
     }
