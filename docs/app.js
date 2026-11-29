@@ -781,19 +781,21 @@ function screenHome() {
 
   const wrap = document.createDocumentFragment();
 
-  const stats = el('div', 'stats');
-  const statItems = [
-    [S.data.divisions.length, plural(S.data.divisions.length, 'дивизион', 'дивизиона', 'дивизионов')],
-    [S.data.teams.length, plural(S.data.teams.length, 'команда', 'команды', 'команд')],
-    [S.persons.size, plural(S.persons.size, 'игрок', 'игрока', 'игроков')],
-    [played, 'сыграно'],
+  // сводка — компактные ссылки-чипы, а не крупные карточки
+  const statline = el('div', 'statline');
+  const statsItems = [
+    [S.data.divisions.length, plural(S.data.divisions.length, 'дивизион', 'дивизиона', 'дивизионов'), '#/divisions'],
+    [S.data.teams.length, plural(S.data.teams.length, 'команда', 'команды', 'команд'), '#/divisions'],
+    [S.persons.size, plural(S.persons.size, 'игрок', 'игрока', 'игроков'), '#/search/'],
+    [played, 'сыграно', '#/calendar'],
   ];
-  for (const [value, label] of statItems) {
-    const box = el('div', 'stat');
-    box.append(el('b', null, String(value)), el('span', null, label));
-    stats.append(box);
+  for (const [value, label, href] of statsItems) {
+    const chip = el('a', 'statlink');
+    chip.href = href;
+    chip.append(el('b', null, String(value)), document.createTextNode(' ' + label));
+    statline.append(chip);
   }
-  wrap.append(stats);
+  wrap.append(statline);
 
   const updated = el('div', 'card tight');
   const updatedRow = el('div', 'row');

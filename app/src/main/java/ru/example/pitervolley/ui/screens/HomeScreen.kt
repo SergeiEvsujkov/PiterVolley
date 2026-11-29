@@ -55,6 +55,7 @@ import ru.example.pitervolley.ui.PlayerAvatar
 import ru.example.pitervolley.ui.ScreenScaffold
 import ru.example.pitervolley.ui.SectionTitle
 import ru.example.pitervolley.ui.StatChip
+import ru.example.pitervolley.ui.StatLink
 import ru.example.pitervolley.ui.TeamLogo
 import ru.example.pitervolley.ui.UpdateBar
 import ru.example.pitervolley.ui.theme.BrandOrange
@@ -144,26 +145,32 @@ fun HomeScreen(
                             .fillMaxWidth()
                             .padding(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 4.dp),
                     ) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            StatChip(
+                        Row(
+                            Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            StatLink(
                                 ds.divisions.size.toString(),
                                 ru.example.pitervolley.data.plural(ds.divisions.size, "дивизион", "дивизиона", "дивизионов"),
-                                Modifier.weight(1f),
+                                onClick = onOpenDivisions,
                             )
-                            StatChip(
+                            StatLink(
                                 ds.teams.size.toString(),
                                 ru.example.pitervolley.data.plural(ds.teams.size, "команда", "команды", "команд"),
-                                Modifier.weight(1f),
+                                onClick = onOpenDivisions,
                             )
                         }
-                        Spacer(Modifier.height(8.dp))
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            StatChip(
+                        Spacer(Modifier.height(6.dp))
+                        Row(
+                            Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            StatLink(
                                 Repo.personCount().toString(),
                                 ru.example.pitervolley.data.plural(Repo.personCount(), "игрок", "игрока", "игроков"),
-                                Modifier.weight(1f),
+                                onClick = onOpenSearch,
                             )
-                            StatChip(played.toString(), "сыграно", Modifier.weight(1f))
+                            StatLink(played.toString(), "сыграно", onClick = onOpenCalendar)
                         }
                     }
                 }
