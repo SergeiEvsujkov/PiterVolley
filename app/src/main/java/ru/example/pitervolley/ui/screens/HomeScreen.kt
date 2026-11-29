@@ -160,7 +160,10 @@ fun HomeScreen(
                                 Repo.personCount().toString(),
                                 ru.example.pitervolley.data.plural(Repo.personCount(), "игрок", "игрока", "игроков"),
                             )
-                            StatPair(played.toString(), "сыграно")
+                            StatPair(
+                                played.toString(),
+                                ru.example.pitervolley.data.plural(played, "игра", "игры", "игр") + " сыграно",
+                            )
                         }
                     }
                 }

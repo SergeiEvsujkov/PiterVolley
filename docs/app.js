@@ -787,7 +787,7 @@ function screenHome() {
     [S.data.divisions.length, plural(S.data.divisions.length, 'дивизион', 'дивизиона', 'дивизионов')],
     [S.data.teams.length, plural(S.data.teams.length, 'команда', 'команды', 'команд')],
     [S.persons.size, plural(S.persons.size, 'игрок', 'игрока', 'игроков')],
-    [played, 'сыграно'],
+    [played, plural(played, 'игра', 'игры', 'игр') + ' сыграно'],
   ];
   for (const [value, label] of statsItems) {
     const item = el('span', 'statitem');
