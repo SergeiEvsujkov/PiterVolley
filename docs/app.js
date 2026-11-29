@@ -1993,15 +1993,19 @@ function screenCoach(key) {
 function screenReferees() {
   const wrap = document.createDocumentFragment();
   const searchBox = el('div', 'refsearch');
+  const searchLabel = el('label', 'refsearch-label', 'Поиск судьи по фамилии');
   const searchField = el('div', 'refsearch-field');
   const searchIcon = el('span', 'refsearch-icon');
   searchIcon.append(icon('search'));
   const input = el('input', 'refsearch-input');
   input.type = 'search';
-  input.placeholder = 'Фамилия судьи';
+  input.placeholder = 'Введите фамилию, например Иванов';
   input.autocomplete = 'off';
+  input.setAttribute('aria-label', 'Поиск судьи по фамилии');
+  searchLabel.htmlFor = 'referee-search';
+  input.id = 'referee-search';
   searchField.append(searchIcon, input);
-  searchBox.append(searchField);
+  searchBox.append(searchLabel, searchField);
   wrap.append(searchBox);
 
   const list = el('div', 'card flush');
