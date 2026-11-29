@@ -76,6 +76,7 @@ fun TeamScreen(
     val isFavorite = teamId in favorites
     var teamShowPast by remember { mutableStateOf(false) }
     var addPlayerDialog by remember { mutableStateOf(false) }
+    var removeTarget by remember { mutableStateOf<Player?>(null) }
     val teamFeed = remember(teamId, teamShowPast) {
         if (teamShowPast) {
             games.filter { Repo.isPastGame(it) }
@@ -84,6 +85,24 @@ fun TeamScreen(
             games.filter { !Repo.isPastGame(it) }
                 .sortedWith(compareBy({ it.localDate == null }, { it.localDate }, { it.time }))
         }
+    }
+
+    removeTarget?.let { player ->
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { removeTarget = null },
+            title = { Text("Убрать из состава?") },
+            text = { Text("${player.name} будет убран из состава этой команды на этом устройстве.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    ru.example.pitervolley.data.TeamLinks.remove(teamId, player.id)
+                    Repo.rebuildPersons()
+                    removeTarget = null
+                }) { Text("Убрать") }
+            },
+            dismissButton = {
+                TextButton(onClick = { removeTarget = null }) { Text("Отмена") }
+            },
+        )
     }
 
     if (addPlayerDialog) {
@@ -236,10 +255,7 @@ fun TeamScreen(
                             player = player,
                             modifier = Modifier.weight(1f),
                             onRemove = if (player.id in linked) {
-                                {
-                                    ru.example.pitervolley.data.TeamLinks.remove(teamId, player.id)
-                                    Repo.rebuildPersons()
-                                }
+                                { removeTarget = player }
                             } else {
                                 null
                             },

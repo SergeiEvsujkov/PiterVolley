@@ -1415,6 +1415,7 @@ function screenTeam(teamId) {
       remove.title = 'Убрать из состава';
       remove.addEventListener('click', event => {
         event.stopPropagation();
+        if (!confirm(`Убрать ${player.name} из состава?`)) return;
         linkedIds.delete(player.id);
         saveTeamLinks();
         buildIndexes(S.data);
