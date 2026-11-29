@@ -53,6 +53,7 @@ fun SettingsScreen(onBack: () -> Unit, onOpenHelp: () -> Unit = {}, onOpenNotice
     val reminders by ReminderSettings.state.collectAsState()
     val splitCount = remember(version) { PersonOverrides.splitCount() }
     val mergeCount = remember(version) { PersonOverrides.mergeCount() }
+    val linksCount = remember(version) { ru.example.pitervolley.data.TeamLinks.count() }
     val persons = remember(version) { Repo.personCount() }
     val favTeams by ru.example.pitervolley.data.Favorites.teams.collectAsState()
     val favPersons by ru.example.pitervolley.data.Favorites.persons.collectAsState()
@@ -381,7 +382,8 @@ fun SettingsScreen(onBack: () -> Unit, onOpenHelp: () -> Unit = {}, onOpenNotice
                         "Правки на карточке игрока: «Это разные люди» и «Связать с игроком». " +
                             "Сейчас правок: " +
                             ru.example.pitervolley.data.countSplits(splitCount) + ", " +
-                            ru.example.pitervolley.data.countMerges(mergeCount) + ".",
+                            ru.example.pitervolley.data.countMerges(mergeCount) + ", " +
+                            "привязок к командам: $linksCount.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -394,7 +396,7 @@ fun SettingsScreen(onBack: () -> Unit, onOpenHelp: () -> Unit = {}, onOpenNotice
                     )
                     Spacer(Modifier.height(8.dp))
                     androidx.compose.material3.FilledTonalButton(
-                        enabled = splitCount > 0 || mergeCount > 0,
+                        enabled = splitCount > 0 || mergeCount > 0 || linksCount > 0,
                         onClick = {
                             PersonOverrides.clear()
                             ru.example.pitervolley.data.TeamLinks.clear()

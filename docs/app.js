@@ -1409,6 +1409,19 @@ function screenTeam(teamId) {
     card.append(el('div', 'playername', player.name));
     if (player.birthYear) card.append(el('div', 'small muted', `${player.birthYear} г.р.`));
     card.addEventListener('click', () => { location.hash = `#/player/${encodeURIComponent(key)}/${player.id}`; });
+    const linkedIds = S.teamLinks.get(team.id);
+    if (linkedIds && linkedIds.has(player.id)) {
+      const remove = el('button', 'player-remove', '×');
+      remove.title = 'Убрать из состава';
+      remove.addEventListener('click', event => {
+        event.stopPropagation();
+        linkedIds.delete(player.id);
+        saveTeamLinks();
+        buildIndexes(S.data);
+        render();
+      });
+      card.append(remove);
+    }
     grid.append(card);
   }
   wrap.append(grid);
@@ -2329,8 +2342,9 @@ function screenSettings() {
   const grouping = el('div', 'card');
   grouping.append(el('div', 'small muted', 'Правки на карточке игрока: «Это разные люди» и «Связать с игроком». Сейчас правок: ' +
     `${S.splits.size} ${plural(S.splits.size, 'разделение', 'разделения', 'разделений')}, ` +
-    `${S.merges.size} ${plural(S.merges.size, 'объединение', 'объединения', 'объединений')}.`));
-  if (S.splits.size || S.merges.size) {
+    `${S.merges.size} ${plural(S.merges.size, 'объединение', 'объединения', 'объединений')}, ` +
+    `привязок к командам: ${[...S.teamLinks.values()].reduce((n, ids) => n + ids.size, 0)}.`));
+  if (S.splits.size || S.merges.size || S.teamLinks.size) {
     const reset = el('button', 'btn btn-ghost', 'Сбросить все правки');
     reset.style.marginTop = '10px';
     reset.addEventListener('click', () => resetOverrides());

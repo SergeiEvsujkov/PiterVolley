@@ -229,8 +229,20 @@ fun TeamScreen(
                         .padding(horizontal = 12.dp, vertical = 4.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
+                    val linked = ru.example.pitervolley.data.TeamLinks.playersOf(teamId)
                     pair.forEach { player ->
-                        PlayerCardSmall(player, Modifier.weight(1f)) { onOpenPlayer(player.id) }
+                        PlayerCardSmall(
+                            player = player,
+                            modifier = Modifier.weight(1f),
+                            onRemove = if (player.id in linked) {
+                                {
+                                    ru.example.pitervolley.data.TeamLinks.remove(teamId, player.id)
+                                    Repo.rebuildPersons()
+                                }
+                            } else {
+                                null
+                            },
+                        ) { onOpenPlayer(player.id) }
                     }
                     if (pair.size == 1) Spacer(Modifier.weight(1f))
                 }
@@ -279,7 +291,12 @@ fun TeamScreen(
 }
 
 @Composable
-private fun PlayerCardSmall(player: Player, modifier: Modifier = Modifier, onClick: () -> Unit) {
+private fun PlayerCardSmall(
+    player: Player,
+    modifier: Modifier = Modifier,
+    onRemove: (() -> Unit)? = null,
+    onClick: () -> Unit,
+) {
     Card(
         onClick = onClick,
         modifier = modifier,
@@ -288,7 +305,7 @@ private fun PlayerCardSmall(player: Player, modifier: Modifier = Modifier, onCli
         Row(Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
             PlayerAvatar(player.photo, player.name, 40)
             Spacer(Modifier.width(10.dp))
-            Column {
+            Column(Modifier.weight(1f)) {
                 Text(
                     player.name,
                     style = MaterialTheme.typography.bodyMedium,
@@ -299,6 +316,14 @@ private fun PlayerCardSmall(player: Player, modifier: Modifier = Modifier, onCli
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+            }
+            if (onRemove != null) {
+                TextButton(
+                    onClick = onRemove,
+                    contentPadding = androidx.compose.foundation.layout.PaddingValues(4.dp),
+                ) {
+                    Text("×", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             }
         }
     }
