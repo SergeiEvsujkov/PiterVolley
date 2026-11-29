@@ -2159,101 +2159,7 @@ async function maybeShowNotice() {
   }
 }
 
-function maybeShowCoachesIntro() {
-  if (localStorage.getItem('vp.coachesIntro') === '1') return;
 
-  const overlay = el('div', 'modal');
-  const sheet = el('div', 'sheet');
-  const head = el('div', 'row pad');
-  head.append(el('div', 'grow strong', 'Новый раздел «Тренеры»'));
-  const close = el('button', 'icon-btn');
-  close.append(icon('close'));
-  head.append(close);
-  sheet.append(head);
-
-  const body = el('div', 'coachday');
-  body.style.padding = '0 16px 12px';
-  body.append(el('p', null,
-    'На главной, между «Соревнованиями» и «Залами», появился раздел «Тренеры».'));
-  body.append(el('p', null,
-    'Теперь можно посмотреть всех тренеров петербургского волейбола: фото, ФИО и команды, ' +
-    'которые они тренируют. Если тренер работает в нескольких командах, они показаны ' +
-    'у него на одной карточке — каждая на своей строке.'));
-  body.append(el('p', null,
-    'Есть поиск по фамилии. Нажатие на тренера открывает его страницу со всеми командами.'));
-  body.append(el('p', 'small muted', 'С уважением, Сергей Евсюков.'));
-  sheet.append(body);
-
-  const dismiss = () => {
-    localStorage.setItem('vp.coachesIntro', '1');
-    overlay.remove();
-  };
-
-  const look = el('button', 'btn', 'Посмотреть тренеров');
-  look.style.margin = '0 16px 8px';
-  look.addEventListener('click', () => {
-    dismiss();
-    location.hash = '#/coaches';
-  });
-  sheet.append(look);
-
-  const later = el('button', 'btn btn-ghost', 'Позже');
-  later.style.margin = '0 16px 16px';
-  later.addEventListener('click', dismiss);
-  sheet.append(later);
-
-  close.addEventListener('click', dismiss);
-  overlay.addEventListener('click', event => { if (event.target === overlay) dismiss(); });
-  overlay.append(sheet);
-  document.body.append(overlay);
-}
-
-function maybeShowCoachDay() {
-  const now = new Date();
-  if (now.getMonth() !== 9 || now.getDate() !== 30) return;
-  const stamp = `${now.getFullYear()}-10-30`;
-  if (localStorage.getItem('vp.coachDay.v2') === stamp) return;
-
-  const overlay = el('div', 'modal');
-  const sheet = el('div', 'sheet');
-  const head = el('div', 'row pad');
-  head.append(el('div', 'grow strong', 'С Днём тренера!'));
-  const close = el('button', 'icon-btn');
-  close.append(icon('close'));
-  head.append(close);
-  sheet.append(head);
-
-  const body = el('div', 'coachday');
-  body.style.padding = '0 16px 16px';
-  body.append(el('p', null,
-    'Сегодня — День тренера. Поздравляем всех тренеров петербургского волейбола: ' +
-    'тех, кто ведёт команды к победам, и тех, кто только учит держать мяч.'));
-  body.append(el('p', null,
-    'Спасибо за терпение, за ранние тренировки и поздние разборы игр, ' +
-    'за веру в игроков — даже когда они сами в себя не верят.'));
-  body.append(el('p', 'strong',
-    'И напоминание: не забудьте поздравить своего тренера. ' +
-    'Тёплые слова важны не меньше медалей.'));
-  body.append(el('p', 'small muted', 'Сергей Евсюков'));
-  sheet.append(body);
-
-  const dismiss = () => {
-    // отмечаем показанным только когда окно закрыли: если страница
-    // перезагрузится (обновление service worker), поздравление не потеряется
-    localStorage.setItem('vp.coachDay.v2', stamp);
-    overlay.remove();
-  };
-
-  const thanks = el('button', 'btn', 'Спасибо');
-  thanks.style.margin = '0 16px 16px';
-  thanks.addEventListener('click', dismiss);
-  sheet.append(thanks);
-
-  close.addEventListener('click', dismiss);
-  overlay.addEventListener('click', event => { if (event.target === overlay) dismiss(); });
-  overlay.append(sheet);
-  document.body.append(overlay);
-}
 
 function screenHelp() {
   const wrap = document.createDocumentFragment();
@@ -2658,8 +2564,11 @@ window.addEventListener('hashchange', render);
 restoreUi();
 if (readCachedData()) render();
 loadData(true);
-setTimeout(maybeShowCoachDay, 700);
-setTimeout(maybeShowCoachesIntro, 1200);
+// старые окна больше не показываем — убираем их отметки
+try {
+  localStorage.removeItem('vp.coachesIntro');
+  localStorage.removeItem('vp.coachDay.v2');
+} catch (error) {}
 setTimeout(maybeShowNotice, 1500);
 
 // возврат в приложение: если данные старше 10 минут — обновляем
