@@ -256,6 +256,14 @@ fun GameCard(
             .padding(horizontal = 16.dp, vertical = 5.dp),
     ) {
         Column(Modifier.padding(12.dp)) {
+            if (game.duplicate) {
+                Text(
+                    "Возможен дубликат: в таблице две даты",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.error,
+                )
+                Spacer(Modifier.height(4.dp))
+            }
             if (showDivision && division != null) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(

@@ -558,6 +558,8 @@ function gameCard(game, options = {}) {
   comp.append(dot, document.createTextNode(division ? `${division.competition} · ${divisionSubtitle(division)}` : ''));
   card.append(comp);
 
+  if (game.duplicate) card.append(el('div', 'small warn', 'Возможен дубликат: в таблице две даты'));
+
   const line = el('div', 'line');
   if (!options.hideDate) {
     const badge = el('div', 'date-badge');

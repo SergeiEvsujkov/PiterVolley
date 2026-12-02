@@ -319,6 +319,7 @@ def parse_sheet(xls_bytes):
         num = row[0]
         struck = any(c.font is not None and c.font.strike for c in cells)
         corrected = any(_is_red(c) for c in cells if c.value not in (None, ""))
+        date_red = _is_red(cells[1]) if len(cells) > 1 else False
         if struck or (isinstance(num, str) and num.strip().startswith("!")):
             continue  # отменено или перенесено
         raw = row[1]
@@ -352,6 +353,7 @@ def parse_sheet(xls_bytes):
                 "label": labels[i] if not ages else None,
                 "comment": comment,
                 "corrected": corrected,
+                "dateRed": date_red,
             })
     return slots
 
@@ -398,9 +400,61 @@ def _game_key(g, d):
     return (_pair(g["home"], g["away"]), d.get("gender"), "*", None)
 
 
+def _apply_duplicate_rules(slots, games, div_by_id):
+    """Правила для дублей перенесённых игр.
+
+    Если у одного слота две разные даты:
+      - красная строка одна — верим ей, остальные убираем;
+      - красные обе — верим сайту, если его дата совпала с одной из них;
+      - сайт отличается от обеих — оставляем обе игры с пометкой дубликата.
+    """
+    by_num = {}
+    for s in slots:
+        if s.get("num") is not None:
+            by_num.setdefault(s["num"], []).append(s)
+
+    for num, group in by_num.items():
+        if len(group) < 2:
+            continue
+        if len({s.get("date") for s in group if s.get("date")}) < 2:
+            continue
+        reds = [s for s in group if s.get("dateRed")]
+        key = _slot_key(group[0])
+        site_dates = set()
+        for g in games:
+            d = div_by_id.get(g["divisionId"])
+            if not d:
+                continue
+            if _game_key(g, d) == key and g.get("date"):
+                site_dates.add(g["date"])
+
+        keep = None
+        if len(reds) == 1:
+            keep = reds[0]
+        elif len(reds) >= 2:
+            matching = [s for s in reds if s.get("date") in site_dates]
+            if matching:
+                keep = matching[0]
+
+        if keep is not None:
+            for s in group:
+                if s is not keep:
+                    s["_drop"] = True
+            keep["duplicate"] = False
+        else:
+            for s in group:
+                if s not in reds:
+                    s["_drop"] = True
+        for s in reds:
+            if s.get("duplicate") is None:
+                s["duplicate"] = True
+
+
 def match_slots(slots, games, divisions):
     """Таблица главнее сайта: слоты раздаются играм парами по порядку дат."""
     div_by_id = {d["id"]: d for d in divisions}
+    _apply_duplicate_rules(slots, games, div_by_id)
+    slots = [s for s in slots if not s.get("_drop")]
     by_key = {}
     for s in slots:
         by_key.setdefault(_slot_key(s), []).append(s)
@@ -443,6 +497,35 @@ def match_slots(slots, games, divisions):
             g["corrected"] = bool(s.get("corrected"))
             g["dateSource"] = "sheet"
             date_filled += 1
+            if s.get("duplicate"):
+                g["duplicate"] = True
+
+    extra = [s for s in slots if s.get("duplicate") and not s.get("gameIds")]
+    base_by_key = {}
+    for g in games:
+        d = div_by_id.get(g["divisionId"])
+        if d:
+            base_by_key.setdefault(_game_key(g, d), g)
+    for s in extra:
+        base = base_by_key.get(_slot_key(s))
+        if not base:
+            continue
+        clone = dict(base)
+        clone["id"] = str(base["id"]) + "-dup"
+        clone["date"] = s.get("date") or base.get("date")
+        clone["time"] = s.get("time") or base.get("time")
+        clone["venue"] = s.get("venue") or base.get("venue")
+        clone["refs"] = [r for r in (s.get("refs") or []) if r]
+        clone["comment"] = s.get("comment") or ""
+        clone["score"] = ""
+        clone["sets"] = []
+        clone["slotNum"] = s.get("num")
+        clone["corrected"] = bool(s.get("corrected"))
+        clone["dateSource"] = "sheet"
+        clone["duplicate"] = True
+        games.append(clone)
+        s["gameIds"] = [clone["id"]]
+
     return matched, date_filled
 
 

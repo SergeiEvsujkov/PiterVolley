@@ -380,3 +380,5 @@ a{color:inherit;text-decoration:none}
 }
 .refsearch-input::placeholder{color:var(--muted);opacity:.9}
 .refsearch-input::-webkit-search-cancel-button{display:none}
+
+.warn{color:#b42318;font-weight:600;margin:2px 0 4px}

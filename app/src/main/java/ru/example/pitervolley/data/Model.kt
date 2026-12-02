@@ -104,6 +104,8 @@ data class Game(
     var comment: String = "",
     /** Строка расписания выделена красным — игру правили вручную. */
     var corrected: Boolean = false,
+    /** В таблице две даты для одной игры — возможен дубликат. */
+    val duplicate: Boolean = false,
 ) {
     val hasResult: Boolean get() = score.isNotBlank()
     val homeSets: Int get() = sets.count { it.size > 1 && it[0] > it[1] }
