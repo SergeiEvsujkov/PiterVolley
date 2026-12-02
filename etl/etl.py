@@ -450,7 +450,7 @@ def match_slots(slots, games, divisions):
 
 def load_sheet():
     """Таблица расписания с несколькими попытками: сайт важнее, но без таблицы тоже публикуем."""
-    url = "https://docs.google.com/spreadsheets/d/%s/export?format=xlsx" % SHEET_ID
+    url = "https://docs.google.com/spreadsheets/d/%s/export?format=xlsx&ts=%d" % (SHEET_ID, int(time.time()))
     for attempt in range(1, SHEET_ATTEMPTS + 1):
         try:
             xls = fetch(url, "sheet.xlsx", binary=True)
