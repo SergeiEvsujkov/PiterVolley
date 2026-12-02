@@ -618,6 +618,19 @@ def main():
     matched, date_filled = match_slots(slots, games, divisions)
     venue_total = canonicalize_venues(games, slots)
 
+    # Скрываем команды, у которых нет ни одной игры с датой: обычно так остаются снятые команды.
+    dated_team_ids = set()
+    for g in games:
+        if g.get("date"):
+            dated_team_ids.add(g["homeId"])
+            dated_team_ids.add(g["awayId"])
+    hidden_team_ids = {t["id"] for t in teams if t["id"] not in dated_team_ids}
+    if hidden_team_ids:
+        teams = [t for t in teams if t["id"] not in hidden_team_ids]
+        games = [g for g in games if g["homeId"] not in hidden_team_ids and g["awayId"] not in hidden_team_ids]
+        players = [p for p in players if p.get("teamId") not in hidden_team_ids]
+        log("hidden teams without dated games: %d" % len(hidden_team_ids))
+
     data = {
         "schema": 1,
         "generatedAt": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
