@@ -652,15 +652,17 @@ function standings(divisionId) {
     rows.set(team.id, { team, played: 0, wins: 0, losses: 0, points: 0, sf: 0, sa: 0, bf: 0, ba: 0 });
   }
   // Юноши 2009: ГОшиОР и Сборная СПб играют вне конкурса
+  // команды вне конкурса по дивизионам: "пол-год" -> фрагменты названий
+  const outMarkers = {
+    'boys-2009': ['гошиор', 'сборная'],
+    'girls-2009': ['коренькова'],
+    'girls-2011': ['корабелка'],
+  };
+  const markers = outMarkers[`${division.gender}-${division.birthYear}`] || [];
   const outOfCompetition = new Set();
-  if (division.birthYear === 2009) {
-    const markers = division.gender === 'boys' ? ['гошиор', 'сборная']
-      : division.gender === 'girls' ? ['коренькова']
-      : [];
-    for (const team of S.data.teams.filter(t => t.divisionId === divisionId)) {
-      const name = fold(team.name);
-      if (markers.some(marker => name.includes(marker))) outOfCompetition.add(team.id);
-    }
+  for (const team of S.data.teams.filter(t => t.divisionId === divisionId)) {
+    const name = fold(team.name);
+    if (markers.some(marker => name.includes(marker))) outOfCompetition.add(team.id);
   }
   for (const row of rows.values()) {
     if (outOfCompetition.has(row.team.id)) row.out = true;
