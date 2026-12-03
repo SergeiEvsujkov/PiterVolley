@@ -1,4 +1,4 @@
-const CACHE = 'volleypiter-v114';
+const CACHE = 'volleypiter-v115';
 const SHELL = [
   './',
   'index.html',

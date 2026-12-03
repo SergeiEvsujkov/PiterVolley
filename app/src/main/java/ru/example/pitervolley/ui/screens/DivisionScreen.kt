@@ -203,9 +203,13 @@ private fun StandingsTab(rows: List<StandingRow>, onOpenTeam: (String) -> Unit, 
             )
         }
         item {
-            if (rows.any { it.outOfCompetition }) {
+            val outNames = rows.filter { it.outOfCompetition }.map { it.team.name }.distinct()
+            if (outNames.isNotEmpty()) {
+                val who = outNames.joinToString(" и ")
+                val verb = if (outNames.size > 1) "играют" else "играет"
+                val tail = if (outNames.size > 1) "их игры не идут" else "её игры не идут"
                 Text(
-                    "ГОшиОР и Сборная СПб играют вне конкурса: их игры не идут в зачёт соперникам, место показано условно.",
+                    "$who $verb вне конкурса: $tail в зачёт соперникам, место показано условно.",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),

@@ -347,10 +347,15 @@ object Repo {
         }
         // Юноши 2009: ГОШИОР и Зенит-УОР играют вне конкурса.
         val outOfCompetition = LinkedHashSet<String>()
-        if (division?.birthYear == 2009 && division?.gender == "boys") {
+        if (division?.birthYear == 2009) {
+            val markers = when (division?.gender) {
+                "boys" -> listOf("гошиор", "сборная")
+                "girls" -> listOf("коренькова")
+                else -> emptyList()
+            }
             for (team in teamsOf(divisionId)) {
                 val name = team.name.lowercase()
-                if (name.contains("гошиор") || name.contains("сборная")) outOfCompetition.add(team.id)
+                if (markers.any { name.contains(it) }) outOfCompetition.add(team.id)
             }
         }
         for (row in rows.values) {

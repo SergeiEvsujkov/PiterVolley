@@ -653,10 +653,13 @@ function standings(divisionId) {
   }
   // Юноши 2009: ГОшиОР и Сборная СПб играют вне конкурса
   const outOfCompetition = new Set();
-  if (division.birthYear === 2009 && division.gender === 'boys') {
+  if (division.birthYear === 2009) {
+    const markers = division.gender === 'boys' ? ['гошиор', 'сборная']
+      : division.gender === 'girls' ? ['коренькова']
+      : [];
     for (const team of S.data.teams.filter(t => t.divisionId === divisionId)) {
       const name = fold(team.name);
-      if (name.includes('гошиор') || name.includes('сборная')) outOfCompetition.add(team.id);
+      if (markers.some(marker => name.includes(marker))) outOfCompetition.add(team.id);
     }
   }
   for (const row of rows.values()) {
@@ -1363,8 +1366,10 @@ function screenDivision(divisionId, tab) {
           'Очки: у первой команды 6 за 3:0–3:1, 4 за 3:2, 2 за 2:3; у второй — 3, 2, 1.'
         : 'Места: победы → очки → партии → мячи → личные встречи.\n' +
           'Очки: 3 за 3:0–3:1, 2 за 3:2, 1 за поражение 2:3.';
-    if (rows.some(row => row.out)) {
-      wrap.append(el('div', 'caption', 'ГОшиОР и Сборная СПб играют вне конкурса: их игры не идут в зачёт соперникам, место показано условно.'));
+    const outNames = [...new Set(rows.filter(row => row.out).map(row => row.team.name))];
+    if (outNames.length) {
+      const who = outNames.join(' и ');
+      wrap.append(el('div', 'caption', `${who} ${outNames.length > 1 ? 'играют' : 'играет'} вне конкурса: ${outNames.length > 1 ? 'их игры не идут' : 'её игры не идут'} в зачёт соперникам, место показано условно.`));
     }
     wrap.append(el('div', 'caption', pointsHint));
   } else if (current === 'combined') {
