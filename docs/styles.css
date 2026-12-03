@@ -382,3 +382,7 @@ a{color:inherit;text-decoration:none}
 .refsearch-input::-webkit-search-cancel-button{display:none}
 
 .warn{color:#b42318;font-weight:600;margin:2px 0 4px}
+
+/* команды вне конкурса: нежно-жёлтая строка */
+.table tr.out td{background:#fff7d6}
+@media (prefers-color-scheme: dark){.table tr.out td{background:#3a3320}}

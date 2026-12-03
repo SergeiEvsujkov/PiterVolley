@@ -651,22 +651,44 @@ function standings(divisionId) {
   for (const team of S.data.teams.filter(t => t.divisionId === divisionId)) {
     rows.set(team.id, { team, played: 0, wins: 0, losses: 0, points: 0, sf: 0, sa: 0, bf: 0, ba: 0 });
   }
+  // Юноши 2009: ГОшиОР и Сборная СПб играют вне конкурса
+  const outOfCompetition = new Set();
+  if (division.birthYear === 2009 && division.gender === 'boys') {
+    for (const team of S.data.teams.filter(t => t.divisionId === divisionId)) {
+      const name = fold(team.name);
+      if (name.includes('гошиор') || name.includes('сборная')) outOfCompetition.add(team.id);
+    }
+  }
+  for (const row of rows.values()) {
+    if (outOfCompetition.has(row.team.id)) row.out = true;
+  }
+
   const played = S.data.games.filter(g => g.divisionId === divisionId && g.score && gameSets(g).length);
   const playedPairs = [];
   for (const game of played) {
     const home = rows.get(game.homeId), away = rows.get(game.awayId);
     if (!home || !away) continue;
+    const homeOut = outOfCompetition.has(game.homeId);
+    const awayOut = outOfCompetition.has(game.awayId);
+    const countHome = homeOut || !awayOut;
+    const countAway = awayOut || !homeOut;
     const hs = homeSets(game), as = awaySets(game);
-    home.played++; away.played++;
-    home.sf += hs; home.sa += as; away.sf += as; away.sa += hs;
+    if (countHome) {
+      home.played++;
+      home.sf += hs; home.sa += as;
+    }
+    if (countAway) {
+      away.played++;
+      away.sf += as; away.sa += hs;
+    }
     for (const set of gameSets(game)) {
-      home.bf += set[0]; home.ba += set[1];
-      away.bf += set[1]; away.ba += set[0];
+      if (countHome) { home.bf += set[0]; home.ba += set[1]; }
+      if (countAway) { away.bf += set[1]; away.ba += set[0]; }
     }
     const firstTeam = division.teamLabel === 1;
-    awardPoints(home, hs, as, firstTeam, championship, young2015);
-    awardPoints(away, as, hs, firstTeam, championship, young2015);
-    playedPairs.push({ game, home, away, hs, as, firstTeam });
+    if (countHome) awardPoints(home, hs, as, firstTeam, championship, young2015);
+    if (countAway) awardPoints(away, as, hs, firstTeam, championship, young2015);
+    if (countHome && countAway) playedPairs.push({ game, home, away, hs, as, firstTeam });
   }
 
   const list = [...rows.values()];
@@ -1317,7 +1339,7 @@ function screenDivision(divisionId, tab) {
     for (const h of ['#', 'Команда', 'И', 'В', 'П', 'Оч', 'Пар']) head.append(el('th', null, h));
     table.append(head);
     rows.forEach((row, index) => {
-      const tr = el('tr');
+      const tr = el('tr', row.out ? 'out' : null);
       tr.append(el('td', null, String(index + 1)));
       const name = el('td', 'name');
       name.append(teamNameCell(row.team, row.team.name));
@@ -1341,6 +1363,9 @@ function screenDivision(divisionId, tab) {
           'Очки: у первой команды 6 за 3:0–3:1, 4 за 3:2, 2 за 2:3; у второй — 3, 2, 1.'
         : 'Места: победы → очки → партии → мячи → личные встречи.\n' +
           'Очки: 3 за 3:0–3:1, 2 за 3:2, 1 за поражение 2:3.';
+    if (outOfCompetition.size) {
+      wrap.append(el('div', 'caption', 'ГОшиОР и Сборная СПб играют вне конкурса: их игры не идут в зачёт соперникам, место показано условно.'));
+    }
     wrap.append(el('div', 'caption', pointsHint));
   } else if (current === 'combined') {
     const rows = combinedStandings(divisionId);

@@ -1,5 +1,6 @@
 package ru.example.pitervolley.ui.screens
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -135,7 +136,16 @@ private fun StandingsTab(rows: List<StandingRow>, onOpenTeam: (String) -> Unit, 
             DividerLine()
         }
         items(rows, key = { it.team.id }) { row ->
-            ClickableRow({ onOpenTeam(row.team.id) }) {
+            val outBg = if (row.outOfCompetition) {
+                if (androidx.compose.foundation.isSystemInDarkTheme()) androidx.compose.ui.graphics.Color(0xFF3A3320)
+                else androidx.compose.ui.graphics.Color(0xFFFFF7D6)
+            } else {
+                androidx.compose.ui.graphics.Color.Transparent
+            }
+            ClickableRow(
+                onClick = { onOpenTeam(row.team.id) },
+                modifier = Modifier.background(outBg),
+            ) {
                 Text(
                     text = (rows.indexOf(row) + 1).toString(),
                     Modifier.width(22.dp),
@@ -192,6 +202,17 @@ private fun StandingsTab(rows: List<StandingRow>, onOpenTeam: (String) -> Unit, 
                 modifier = Modifier.padding(16.dp),
             )
         }
+        item {
+            if (rows.any { it.outOfCompetition }) {
+                Text(
+                    "ГОшиОР и Сборная СПб играют вне конкурса: их игры не идут в зачёт соперникам, место показано условно.",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+                )
+            }
+        }
+
     }
 }
 

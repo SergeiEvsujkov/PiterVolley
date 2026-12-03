@@ -430,9 +430,13 @@ fun DividerLine() {
 }
 
 @Composable
-fun ClickableRow(onClick: () -> Unit, content: @Composable RowScope.() -> Unit) {
+fun ClickableRow(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    content: @Composable RowScope.() -> Unit,
+) {
     Row(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 10.dp),

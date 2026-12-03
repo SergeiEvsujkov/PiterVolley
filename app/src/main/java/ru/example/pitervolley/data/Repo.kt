@@ -345,38 +345,64 @@ object Repo {
         for (team in teamsOf(divisionId)) {
             rows[team.id] = StandingRow(team)
         }
+        // Юноши 2009: ГОШИОР и Зенит-УОР играют вне конкурса.
+        val outOfCompetition = LinkedHashSet<String>()
+        if (division?.birthYear == 2009 && division?.gender == "boys") {
+            for (team in teamsOf(divisionId)) {
+                val name = team.name.lowercase()
+                if (name.contains("гошиор") || name.contains("сборная")) outOfCompetition.add(team.id)
+            }
+        }
+        for (row in rows.values) {
+            if (row.team.id in outOfCompetition) row.outOfCompetition = true
+        }
         for (g in gamesOf(divisionId)) {
             if (!g.hasResult || g.sets.isEmpty()) continue
             val home = rows.getOrPut(g.homeId) { StandingRow(teamById[g.homeId] ?: Team(g.homeId, g.home, divisionId)) }
             val away = rows.getOrPut(g.awayId) { StandingRow(teamById[g.awayId] ?: Team(g.awayId, g.away, divisionId)) }
-            home.played++
-            away.played++
+            val homeOut = g.homeId in outOfCompetition
+            val awayOut = g.awayId in outOfCompetition
+            val countHome = homeOut || !awayOut
+            val countAway = awayOut || !homeOut
             val hs = g.homeSets
             val asets = g.awaySets
-            home.setsFor += hs
-            home.setsAgainst += asets
-            away.setsFor += asets
-            away.setsAgainst += hs
+            if (countHome) {
+                home.played++
+                home.setsFor += hs
+                home.setsAgainst += asets
+            }
+            if (countAway) {
+                away.played++
+                away.setsFor += asets
+                away.setsAgainst += hs
+            }
             for (set in g.sets) {
                 if (set.size < 2) continue
-                home.ballsFor += set[0]
-                home.ballsAgainst += set[1]
-                away.ballsFor += set[1]
-                away.ballsAgainst += set[0]
+                if (countHome) {
+                    home.ballsFor += set[0]
+                    home.ballsAgainst += set[1]
+                }
+                if (countAway) {
+                    away.ballsFor += set[1]
+                    away.ballsAgainst += set[0]
+                }
             }
             if (young2015) {
-                awardYoungPoints(home, hs, asets)
-                awardYoungPoints(away, asets, hs)
+                if (countHome) awardYoungPoints(home, hs, asets)
+                if (countAway) awardYoungPoints(away, asets, hs)
             } else if (championship) {
-                awardChampionshipPoints(home, hs, asets, firstTeam)
-                awardChampionshipPoints(away, asets, hs, firstTeam)
+                if (countHome) awardChampionshipPoints(home, hs, asets, firstTeam)
+                if (countAway) awardChampionshipPoints(away, asets, hs, firstTeam)
             } else {
-                awardPremierPoints(home, hs, asets)
-                awardPremierPoints(away, asets, hs)
+                if (countHome) awardPremierPoints(home, hs, asets)
+                if (countAway) awardPremierPoints(away, asets, hs)
             }
         }
         val ranked = rows.values.sortedWith(RANK_ORDER)
-        orderWithHeadToHead(ranked, gamesOf(divisionId))
+        val headToHeadGames = gamesOf(divisionId).filter { g ->
+            !((g.homeId in outOfCompetition) xor (g.awayId in outOfCompetition))
+        }
+        orderWithHeadToHead(ranked, headToHeadGames)
     }
 
     fun isChampionship(division: Division?): Boolean =
@@ -627,6 +653,7 @@ object Repo {
 data class CoachEntry(val coach: Coach, val teams: List<Team>)
 
 data class StandingRow(val team: Team) {
+    var outOfCompetition: Boolean = false
     var note: String = ""
     var played: Int = 0
     var wins: Int = 0
