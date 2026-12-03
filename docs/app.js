@@ -1363,7 +1363,7 @@ function screenDivision(divisionId, tab) {
           'Очки: у первой команды 6 за 3:0–3:1, 4 за 3:2, 2 за 2:3; у второй — 3, 2, 1.'
         : 'Места: победы → очки → партии → мячи → личные встречи.\n' +
           'Очки: 3 за 3:0–3:1, 2 за 3:2, 1 за поражение 2:3.';
-    if (outOfCompetition.size) {
+    if (rows.some(row => row.out)) {
       wrap.append(el('div', 'caption', 'ГОшиОР и Сборная СПб играют вне конкурса: их игры не идут в зачёт соперникам, место показано условно.'));
     }
     wrap.append(el('div', 'caption', pointsHint));
