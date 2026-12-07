@@ -1992,7 +1992,31 @@ function coachesList() {
       if (!entry.teams.some(item => item.id === team.id)) entry.teams.push(team);
     }
   }
-  return [...map.values()].sort((a, b) => a.coach.name.localeCompare(b.coach.name, 'ru'));
+  // «Иванов Иван» без отчества сливаем с единственным вариантом «Иванов Иван Иванович»
+  const shortKey = name => fold(name).split(' ').filter(Boolean).slice(0, 2).join(' ');
+  const byShort = new Map();
+  for (const entry of map.values()) {
+    const sk = shortKey(entry.coach.name);
+    if (!byShort.has(sk)) byShort.set(sk, []);
+    byShort.get(sk).push(entry);
+  }
+  const result = [];
+  for (const group of byShort.values()) {
+    const full = group.filter(entry => (entry.coach.name || '').trim().split(/\s+/).length >= 3);
+    const partial = group.filter(entry => (entry.coach.name || '').trim().split(/\s+/).length < 3);
+    if (full.length === 1 && partial.length) {
+      const target = full[0];
+      for (const entry of partial) {
+        for (const team of entry.teams) {
+          if (!target.teams.some(item => item.id === team.id)) target.teams.push(team);
+        }
+      }
+      result.push(target);
+    } else {
+      result.push(...group);
+    }
+  }
+  return result.sort((a, b) => a.coach.name.localeCompare(b.coach.name, 'ru'));
 }
 
 function screenCoach(key) {

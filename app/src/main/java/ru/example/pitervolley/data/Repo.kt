@@ -213,10 +213,28 @@ object Repo {
                 teams.getOrPut(key) { mutableListOf() }.add(team)
             }
         }
-        return groups.map { (key, list) ->
+        val entries = groups.map { (key, list) ->
             val best = list.maxByOrNull { it.name.trim().split(" ").size } ?: list.first()
             CoachEntry(best, teams[key].orEmpty().distinctBy { it.id })
-        }.sortedBy { it.coach.name }
+        }
+        // «Иванов Иван» без отчества сливаем с единственным вариантом «Иванов Иван Иванович»
+        val shortKey = { name: String ->
+            name.lowercase().replace('ё', 'е').trim()
+                .split(" ").filter { it.isNotBlank() }.take(2).joinToString(" ")
+        }
+        val result = mutableListOf<CoachEntry>()
+        for (group in entries.groupBy { shortKey(it.coach.name) }.values) {
+            val full = group.filter { it.coach.name.trim().split(" ").size >= 3 }
+            val partial = group.filter { it.coach.name.trim().split(" ").size < 3 }
+            if (full.size == 1 && partial.isNotEmpty()) {
+                val target = full[0]
+                val allTeams = (target.teams + partial.flatMap { it.teams }).distinctBy { it.id }
+                result.add(CoachEntry(target.coach, allTeams))
+            } else {
+                result.addAll(group)
+            }
+        }
+        return result.sortedBy { it.coach.name }
     }
 
     /** Ключ тренера: первые два слова ФИО (фамилия и имя), без отчества. */
