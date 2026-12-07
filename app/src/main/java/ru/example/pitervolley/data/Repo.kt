@@ -222,7 +222,7 @@ object Repo {
     /** Ключ тренера: первые два слова ФИО (фамилия и имя), без отчества. */
     fun coachNameKey(name: String): String =
         name.lowercase().replace('ё', 'е').trim()
-            .split(" ").filter { it.isNotBlank() }.take(2).joinToString(" ")
+            .split(" ").filter { it.isNotBlank() }.joinToString(" ")
 
     fun teamsOfPerson(key: String): List<Team> {
         val base = playersOfPerson(key).mapNotNull { team(it.teamId) }

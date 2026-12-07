@@ -1956,7 +1956,8 @@ function renderMonth(byDate) {
 }
 
 function coachNameKey(name) {
-  return fold(name).split(' ').filter(Boolean).slice(0, 2).join(' ');
+  // полное ФИО: тренеры с одинаковыми фамилией и именем, но разными отчествами — разные люди
+  return fold(name).split(' ').filter(Boolean).join(' ');
 }
 
 function refereesList() {
