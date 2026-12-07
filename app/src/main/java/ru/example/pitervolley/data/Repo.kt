@@ -248,6 +248,8 @@ object Repo {
         "шкорин алексей павлович" to "Шкорин Алексей Павлович",
     )
 
+    fun coachDisplayName(name: String): String = COACH_DISPLAY[coachNameKey(name)] ?: name
+
     fun coachNameKey(name: String): String {
         val full = name.lowercase().replace('ё', 'е').trim()
             .split(" ").filter { it.isNotBlank() }.joinToString(" ")

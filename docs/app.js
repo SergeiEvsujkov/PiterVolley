@@ -1454,7 +1454,7 @@ function screenTeam(teamId) {
       const row = el('div', 'row pad coachrow');
       row.append(personAvatar(coach));
       const text = el('div', 'grow');
-      text.append(el('div', null, coach.name));
+      text.append(el('div', null, coachDisplayName(coach.name)));
       text.append(el('div', 'small muted', 'Тренер'));
       row.append(text);
       row.style.cursor = 'pointer';
@@ -1962,6 +1962,10 @@ const COACH_ALIASES = {
 const COACH_DISPLAY = {
   'шкорин алексеи павлович': 'Шкорин Алексей Павлович',
 };
+
+function coachDisplayName(name) {
+  return COACH_DISPLAY[coachNameKey(name)] || name;
+}
 
 function coachNameKey(name) {
   // полное ФИО: тренеры с одинаковыми фамилией и именем, но разными отчествами — разные люди

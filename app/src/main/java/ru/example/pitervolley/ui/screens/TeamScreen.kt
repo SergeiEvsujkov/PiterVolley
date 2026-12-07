@@ -186,10 +186,10 @@ fun TeamScreen(
                             .padding(horizontal = 16.dp, vertical = 4.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        PlayerAvatar(coach.photo, coach.name, 44)
+                        PlayerAvatar(coach.photo, Repo.coachDisplayName(coach.name), 44)
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
-                            Text(coach.name, style = MaterialTheme.typography.bodyMedium)
+                            Text(Repo.coachDisplayName(coach.name), style = MaterialTheme.typography.bodyMedium)
                             Text(
                                 "Тренер",
                                 style = MaterialTheme.typography.labelSmall,
