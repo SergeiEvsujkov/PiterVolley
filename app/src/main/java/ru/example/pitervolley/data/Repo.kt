@@ -48,26 +48,45 @@ object Repo {
 
     /** Swap in a newly downloaded dataset (called from [Sync]). */
     fun apply(text: String) {
-        apply(json.decodeFromString<Dataset>(text))
+        apply(json.decodeFromString<Dataset>(text), hideUndatedTeams = true)
     }
 
     /** Swap in an already parsed dataset (called from [SiteSync]). */
-    fun apply(ds: Dataset) {
+    fun apply(ds: Dataset, hideUndatedTeams: Boolean = false) {
         // адреса залов приводим к единому виду, чтобы не было «дублей» одного зала
         val normalized = ds.copy(
             games = ds.games.map { it.copy(venue = VenueNormalizer.normalize(it.venue)) },
             slots = ds.slots.map { it.copy(venue = VenueNormalizer.normalize(it.venue)) },
         )
-        dataset = normalized
-        TeamLinks.prune(ds.players)
+        // Скрываем команды без датированных игр (снятые с турнира), как в ETL.
+        val datedTeamIds = normalized.games
+            .filter { !it.date.isNullOrBlank() }
+            .flatMap { listOf(it.homeId, it.awayId) }
+            .toSet()
+        val hiddenTeamIds = if (hideUndatedTeams) {
+            normalized.teams.filter { it.id !in datedTeamIds }.map { it.id }.toSet()
+        } else {
+            emptySet()
+        }
+        val clean = if (hiddenTeamIds.isEmpty()) {
+            normalized
+        } else {
+            normalized.copy(
+                teams = normalized.teams.filter { it.id !in hiddenTeamIds },
+                games = normalized.games.filter { it.homeId !in hiddenTeamIds && it.awayId !in hiddenTeamIds },
+                players = normalized.players.filter { it.teamId !in hiddenTeamIds },
+            )
+        }
+        dataset = clean
+        TeamLinks.prune(clean.players)
 
-        divisionById = ds.divisions.associateBy { it.id }
-        teamById = ds.teams.associateBy { it.id }
-        playersByTeam = ds.players.groupBy { it.teamId }
-        playersByPerson = ds.players.groupBy { effectivePersonKey(it) }
-        gamesByDivision = ds.games.groupBy { it.divisionId }
+        divisionById = clean.divisions.associateBy { it.id }
+        teamById = clean.teams.associateBy { it.id }
+        playersByTeam = clean.players.groupBy { it.teamId }
+        playersByPerson = clean.players.groupBy { effectivePersonKey(it) }
+        gamesByDivision = clean.games.groupBy { it.divisionId }
         gamesByTeam = HashMap<String, MutableList<Game>>().apply {
-            for (g in ds.games) {
+            for (g in clean.games) {
                 getOrPut(g.homeId) { mutableListOf() }.add(g)
                 getOrPut(g.awayId) { mutableListOf() }.add(g)
             }

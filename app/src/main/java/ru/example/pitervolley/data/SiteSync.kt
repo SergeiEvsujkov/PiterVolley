@@ -119,7 +119,7 @@ object SiteSync {
 
     private fun useGithub(context: Context, dataset: Dataset, now: Long): Int {
         saveDataset(context, dataset)
-        Repo.apply(dataset)
+        Repo.apply(dataset, hideUndatedTeams = true)
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .edit()
             .putLong(KEY_LAST, now)
@@ -182,7 +182,7 @@ object SiteSync {
         )
 
         saveDataset(context, dataset)
-        Repo.apply(dataset)
+        Repo.apply(dataset, hideUndatedTeams = true)
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .edit()
             .putLong(KEY_LAST, now)
