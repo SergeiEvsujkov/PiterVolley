@@ -1955,9 +1955,18 @@ function renderMonth(byDate) {
   return wrap;
 }
 
+// Ручные объединения: разные написания одного тренера -> один ключ.
+const COACH_ALIASES = {
+  'шкорин алексеи петрович': 'шкорин алексеи павлович',
+};
+const COACH_DISPLAY = {
+  'шкорин алексеи павлович': 'Шкорин Алексей Павлович',
+};
+
 function coachNameKey(name) {
   // полное ФИО: тренеры с одинаковыми фамилией и именем, но разными отчествами — разные люди
-  return fold(name).split(' ').filter(Boolean).join(' ');
+  const full = fold(name).split(' ').filter(Boolean).join(' ');
+  return COACH_ALIASES[full] || full;
 }
 
 function refereesList() {
@@ -2015,6 +2024,10 @@ function coachesList() {
     } else {
       result.push(...group);
     }
+  }
+  for (const entry of result) {
+    const display = COACH_DISPLAY[coachNameKey(entry.coach.name)];
+    if (display) entry.coach = { ...entry.coach, name: display };
   }
   return result.sort((a, b) => a.coach.name.localeCompare(b.coach.name, 'ru'));
 }

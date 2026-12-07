@@ -215,7 +215,9 @@ object Repo {
         }
         val entries = groups.map { (key, list) ->
             val best = list.maxByOrNull { it.name.trim().split(" ").size } ?: list.first()
-            CoachEntry(best, teams[key].orEmpty().distinctBy { it.id })
+            val display = COACH_DISPLAY[coachNameKey(best.name)]
+            val shown = if (display != null) best.copy(name = display) else best
+            CoachEntry(shown, teams[key].orEmpty().distinctBy { it.id })
         }
         // «Иванов Иван» без отчества сливаем с единственным вариантом «Иванов Иван Иванович»
         val shortKey = { name: String ->
@@ -238,9 +240,19 @@ object Repo {
     }
 
     /** Ключ тренера: первые два слова ФИО (фамилия и имя), без отчества. */
-    fun coachNameKey(name: String): String =
-        name.lowercase().replace('ё', 'е').trim()
+    /** Ручные объединения: разные написания одного тренера -> один ключ. */
+    private val COACH_ALIASES = mapOf(
+        "шкорин алексей петрович" to "шкорин алексей павлович",
+    )
+    private val COACH_DISPLAY = mapOf(
+        "шкорин алексей павлович" to "Шкорин Алексей Павлович",
+    )
+
+    fun coachNameKey(name: String): String {
+        val full = name.lowercase().replace('ё', 'е').trim()
             .split(" ").filter { it.isNotBlank() }.joinToString(" ")
+        return COACH_ALIASES[full] ?: full
+    }
 
     fun teamsOfPerson(key: String): List<Team> {
         val base = playersOfPerson(key).mapNotNull { team(it.teamId) }
