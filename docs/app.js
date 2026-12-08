@@ -708,11 +708,16 @@ function standings(divisionId) {
   });
 
   // личные встречи внутри групп с равными победами и очками
+  const sameRank = (a, b) => a.wins === b.wins && a.points === b.points &&
+    ratioCompare(a.sf, a.sa, b.sf, b.sa) === 0 &&
+    ratioCompare(a.bf, a.ba, b.bf, b.ba) === 0;
+
   const result = [];
   let i = 0;
   while (i < list.length) {
     let j = i + 1;
-    while (j < list.length && list[j].wins === list[i].wins && list[j].points === list[i].points) j++;
+    // группируем только полностью равные команды: победы, очки, партии, мячи
+    while (j < list.length && sameRank(list[i], list[j])) j++;
     const group = list.slice(i, j);
     if (group.length === 1) result.push(group[0]);
     else result.push(...sortByHeadToHead(group, playedPairs, division));
