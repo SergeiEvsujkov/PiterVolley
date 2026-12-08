@@ -459,7 +459,7 @@ object Repo {
         val headToHeadGames = gamesOf(divisionId).filter { g ->
             !((g.homeId in outOfCompetition) xor (g.awayId in outOfCompetition))
         }
-        orderWithHeadToHead(ranked, headToHeadGames)
+        orderWithHeadToHead(ranked, headToHeadGames, division)
     }
 
     fun isChampionship(division: Division?): Boolean =
@@ -520,21 +520,21 @@ object Repo {
         0
     }
 
-    private fun orderWithHeadToHead(ranked: List<StandingRow>, games: List<Game>): List<StandingRow> {
+    private fun orderWithHeadToHead(ranked: List<StandingRow>, games: List<Game>, division: Division?): List<StandingRow> {
         val result = ArrayList<StandingRow>(ranked.size)
         var i = 0
         while (i < ranked.size) {
             var j = i + 1
             while (j < ranked.size && RANK_ORDER.compare(ranked[i], ranked[j]) == 0) j++
             val group = ranked.subList(i, j)
-            if (group.size == 1) result += group[0] else result += sortByHeadToHead(group, games)
+            if (group.size == 1) result += group[0] else result += sortByHeadToHead(group, games, division)
             i = j
         }
         return result
     }
 
     /** Очки, набранные командами в матчах только между собой. */
-    private fun sortByHeadToHead(group: List<StandingRow>, games: List<Game>): List<StandingRow> {
+    private fun sortByHeadToHead(group: List<StandingRow>, games: List<Game>, division: Division?): List<StandingRow> {
         val ids = group.map { it.team.id }.toSet()
         val mini = HashMap<String, Int>()
         for (g in games) {
@@ -542,19 +542,29 @@ object Repo {
             if (g.homeId !in ids || g.awayId !in ids) continue
             val hs = g.homeSets
             val asets = g.awaySets
-            when {
-                hs > asets -> if (hs == 3 && asets == 2) {
-                    mini[g.homeId] = (mini[g.homeId] ?: 0) + 2
-                    mini[g.awayId] = (mini[g.awayId] ?: 0) + 1
-                } else {
-                    mini[g.homeId] = (mini[g.homeId] ?: 0) + 3
+            val firstTeam = division?.teamLabel == 1
+            val championship = isChampionship(division)
+            val young2015 = division?.birthYear == 2015
+            fun points(won: Int, lost: Int): Pair<Int, Int> = when {
+                young2015 -> if (won > lost) (if (lost == 0) 3 else 2) to 0
+                    else if (won == 1 && lost == 2) 0 to 1 else 0 to 0
+                championship -> when {
+                    won > lost -> (if (won == 3 && lost == 2) (if (firstTeam) 4 else 2) else (if (firstTeam) 6 else 3)) to 0
+                    won == 2 && lost == 3 -> 0 to (if (firstTeam) 2 else 1)
+                    else -> 0 to 0
                 }
-                asets > hs -> if (asets == 3 && hs == 2) {
-                    mini[g.awayId] = (mini[g.awayId] ?: 0) + 2
-                    mini[g.homeId] = (mini[g.homeId] ?: 0) + 1
-                } else {
-                    mini[g.awayId] = (mini[g.awayId] ?: 0) + 3
-                }
+                won > lost -> (if (won == 3 && lost == 2) 2 else 3) to 0
+                won == 2 && lost == 3 -> 0 to 1
+                else -> 0 to 0
+            }
+            if (hs > asets) {
+                val (wp, lp) = points(hs, asets)
+                mini[g.homeId] = (mini[g.homeId] ?: 0) + wp
+                mini[g.awayId] = (mini[g.awayId] ?: 0) + lp
+            } else if (asets > hs) {
+                val (wp, lp) = points(asets, hs)
+                mini[g.awayId] = (mini[g.awayId] ?: 0) + wp
+                mini[g.homeId] = (mini[g.homeId] ?: 0) + lp
             }
         }
         return group.sortedWith(

@@ -715,13 +715,31 @@ function standings(divisionId) {
     while (j < list.length && list[j].wins === list[i].wins && list[j].points === list[i].points) j++;
     const group = list.slice(i, j);
     if (group.length === 1) result.push(group[0]);
-    else result.push(...sortByHeadToHead(group, playedPairs));
+    else result.push(...sortByHeadToHead(group, playedPairs, division));
     i = j;
   }
   return result;
 }
 
-function sortByHeadToHead(group, playedPairs) {
+function headToHeadPoints(division, won, lost) {
+  // очки за матч по правилам конкретного дивизиона
+  if (division.birthYear === 2015) {
+    if (won > lost) return { win: lost === 0 ? 3 : 2, loss: 0 };
+    if (won === 1 && lost === 2) return { win: 0, loss: 1 };
+    return { win: 0, loss: 0 };
+  }
+  const firstTeam = division.teamLabel === 1;
+  if (isChampionship(division)) {
+    if (won > lost) return { win: won === 3 && lost === 2 ? (firstTeam ? 4 : 2) : (firstTeam ? 6 : 3), loss: 0 };
+    if (won === 2 && lost === 3) return { win: 0, loss: firstTeam ? 2 : 1 };
+    return { win: 0, loss: 0 };
+  }
+  if (won > lost) return { win: won === 3 && lost === 2 ? 2 : 3, loss: 0 };
+  if (won === 2 && lost === 3) return { win: 0, loss: 1 };
+  return { win: 0, loss: 0 };
+}
+
+function sortByHeadToHead(group, playedPairs, division) {
   const names = new Set(group.map(r => r.team.name));
   const wins = new Map(), points = new Map();
   for (const entry of playedPairs) {
@@ -732,11 +750,9 @@ function sortByHeadToHead(group, playedPairs) {
     const winnerSets = homeWon ? entry.hs : entry.as;
     const loserSets = homeWon ? entry.as : entry.hs;
     wins.set(winner.team.name, (wins.get(winner.team.name) || 0) + 1);
-    const champ = winnerSets === 3 && loserSets === 2;
-    const wp = champ ? (entry.firstTeam ? 4 : 2) : (entry.firstTeam ? 6 : 3);
-    const lp = champ ? (entry.firstTeam ? 2 : 1) : 0;
-    points.set(winner.team.name, (points.get(winner.team.name) || 0) + wp);
-    points.set(loser.team.name, (points.get(loser.team.name) || 0) + lp);
+    const scoring = headToHeadPoints(division, winnerSets, loserSets);
+    points.set(winner.team.name, (points.get(winner.team.name) || 0) + scoring.win);
+    points.set(loser.team.name, (points.get(loser.team.name) || 0) + scoring.loss);
   }
   return group.slice().sort((a, b) => {
     const hw = (wins.get(b.team.name) || 0) - (wins.get(a.team.name) || 0);
