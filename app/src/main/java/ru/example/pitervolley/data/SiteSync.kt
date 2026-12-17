@@ -84,7 +84,8 @@ object SiteSync {
             val fromGithub = runCatching { fetchDataset() }
             val github = fromGithub.getOrNull()
 
-            if (github != null && generatedToday(github.generatedAt)) {
+            // Всегда берём опубликованный ETL-набор (он совпадает с вебом), даже если он вчерашний.
+            if (github != null) {
                 return@runCatching useGithub(context, github, now)
             }
 
