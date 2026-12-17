@@ -480,7 +480,10 @@ def match_slots(slots, games, divisions):
             s["divisionId"] = g["divisionId"]
             g["slotNum"] = s["num"]
             if not s["date"]:
-                if g.get("date"):
+                if g.get("score"):
+                    # Результат есть, а в таблице даты нет — берём дату и время с сайта.
+                    g["dateSource"] = "site"
+                elif g.get("date"):
                     g["date"] = None
                     g["time"] = ""
                     g["dateSource"] = "sheet"
